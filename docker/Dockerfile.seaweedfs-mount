@@ -1,0 +1,9 @@
+FROM chrislusf/seaweedfs:latest
+
+LABEL org.opencontainers.image.title="colliderml-seaweedfs-mount" \
+      org.opencontainers.image.description="SeaweedFS FUSE mount image for the UFRGS ColliderML cluster"
+
+# The upstream /entrypoint.sh drops privileges to uid=1000, stripping CAP_SYS_ADMIN
+# and causing `weed mount` to fail with exit code 255. Run `weed` directly as root.
+USER 0:0
+ENTRYPOINT ["weed"]

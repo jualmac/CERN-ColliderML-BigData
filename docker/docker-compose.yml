@@ -1,0 +1,73 @@
+services:
+  seaweedfs-server:
+    build:
+      context: .
+      dockerfile: Dockerfile.seaweedfs
+    image: colliderml-seaweedfs:latest
+    container_name: seaweedfs-server
+    restart: unless-stopped
+    network_mode: host
+    profiles:
+      - storage-server
+    volumes:
+      - /var/seaweedfs/data:/data
+    command:
+      - server
+      - -dir=/data
+      - -ip=${MASTER_IP:-100.76.228.16}
+      - -ip.bind=${MASTER_IP:-100.76.228.16}
+      - -filer=true
+      - -volume.max=0
+
+  seaweedfs-volume:
+    build:
+      context: .
+      dockerfile: Dockerfile.seaweedfs
+    image: colliderml-seaweedfs:latest
+    container_name: seaweedfs-volume
+    restart: unless-stopped
+    network_mode: host
+    profiles:
+      - storage-worker
+    volumes:
+      - /var/seaweedfs/data:/data
+    command:
+      - volume
+      - -dir=/data
+      - -ip=${NODE_IP:?NODE_IP must be set to this node Tailscale IP}
+      - -ip.bind=${NODE_IP:?NODE_IP must be set to this node Tailscale IP}
+      - -port=8080
+      - -mserver=${MASTER_IP:-100.76.228.16}:9333
+      - -max=0
+
+  seaweedfs-mount:
+    build:
+      context: .
+      dockerfile: Dockerfile.seaweedfs-mount
+    image: colliderml-seaweedfs-mount:latest
+    container_name: seaweedfs-mount
+    restart: unless-stopped
+    user: "0:0"
+    entrypoint: ["weed"]
+    network_mode: host
+    profiles:
+      - storage-server
+      - storage-worker
+      - storage-mount
+    devices:
+      - /dev/fuse:/dev/fuse
+    cap_add:
+      - SYS_ADMIN
+    security_opt:
+      - apparmor:unconfined
+    volumes:
+      - type: bind
+        source: /mnt
+        target: /mnt
+        bind:
+          propagation: rshared
+    command:
+      - mount
+      - -filer=${MASTER_IP:-100.76.228.16}:8888
+      - -dir=/mnt/shared
+      - -allowOthers=true

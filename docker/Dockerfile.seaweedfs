@@ -1,0 +1,4 @@
+FROM chrislusf/seaweedfs:latest
+
+LABEL org.opencontainers.image.title="colliderml-seaweedfs" \
+      org.opencontainers.image.description="SeaweedFS server and volume node image for the UFRGS ColliderML cluster"
