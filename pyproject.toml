@@ -8,8 +8,10 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = [
+    "datasets>=5.2.0",
     "pandas>=3.1.2",
     "polars>=2.2.0",
+    "pyarrow>=26.0.1",
     "pyspark>=4.3.0",
     "ray>=2.60.1",
 ]
