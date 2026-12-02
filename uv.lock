@@ -58,7 +58,9 @@ dependencies = [
     { name = "colliderml" },
     { name = "datasets" },
     { name = "ipykernel" },
+    { name = "numpy" },
     { name = "pandas" },
+    { name = "particle" },
     { name = "polars" },
     { name = "pyarrow" },
     { name = "pyspark" },
@@ -70,7 +72,9 @@ requires-dist = [
     { name = "colliderml", specifier = ">=0.4.2" },
     { name = "datasets", specifier = ">=5.2.0" },
     { name = "ipykernel", specifier = ">=7.4.0" },
+    { name = "numpy", specifier = ">=2.5.5" },
     { name = "pandas", specifier = ">=3.1.2" },
+    { name = "particle", specifier = ">=1.1.1" },
     { name = "polars", specifier = ">=2.2.0" },
     { name = "pyarrow", specifier = ">=26.0.1" },
     { name = "pyspark", specifier = ">=4.3.0" },
@@ -442,6 +446,15 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/41/8c/bbe98f813722b4873818a8db3e15aa3e625b59278566905ac439725e8070/h5py-3.16.0-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:346df559a0f7dcb31cf8e44805319e2ab24b8957c45e7708ce503b2ec79ba725", size = 5300253, upload-time = "2026-03-06T13:49:02.033Z" },
     { url = "https://files.pythonhosted.org/packages/32/9e/87e6705b4d6890e7cecdf876e2a7d3e40654a2ae37482d79a6f1b87f7b92/h5py-3.16.0-cp314-cp314t-win_amd64.whl", hash = "sha256:4c6ab014ab704b4feaa719ae783b86522ed0bf1f82184704ed3c9e4e3228796e", size = 3381671, upload-time = "2026-03-06T13:49:04.351Z" },
     { url = "https://files.pythonhosted.org/packages/96/91/9fad90cfc5f9b2489c7c26ad897157bce82f0e9534a986a221b99760b23b/h5py-3.16.0-cp314-cp314t-win_arm64.whl", hash = "sha256:faca8fb4e4319c09d83337adc80b2ca7d5c5a343c2d6f1b6388f32cfecca13c1", size = 2740706, upload-time = "2026-03-06T13:49:06.347Z" },
+]
+
+[[package]]
+name = "hepunits"
+version = "2.5.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/81/e5/a3bfc9250a9f6f851d86e0401ded360178030bdf3e1e5f0f4850ff1d8d74/hepunits-2.5.0.tar.gz", hash = "sha256:677cfe4f1c7d5d3cd05b58ec5df64fe057f747b22afc7ad88f0e89ae539a09d4", size = 18746, upload-time = "2026-12-02T18:22:28.614Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c1/63/9e94af6c61b19d220c553d8c2a064dd3e92a96b4cb9cee76c614b3f1fbc6/hepunits-2.5.0-py3-none-any.whl", hash = "sha256:7c0b2074b219bd0d6a0798b65229a9e3779e034e620d875246cb0e0653a13e32", size = 17947, upload-time = "2026-12-02T18:22:27.188Z" },
 ]
 
 [[package]]
@@ -895,6 +908,19 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/30/4b/90c937815137d43ce71ba043cd3566221e9df6b9c805f24b5d138c9d40a7/parso-0.8.7.tar.gz", hash = "sha256:eaaac4c9fdd5e9e8852dc778d2d7405897ec510f2a298071453e5e3a07914bb1", size = 401824, upload-time = "2026-05-01T23:13:02.138Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/99/5d/8268b644392ee874ee82a635cd0df1773de230bde356c38de28e298392cc/parso-0.8.7-py2.py3-none-any.whl", hash = "sha256:a8926eb2a1b915486941fdbd31e86a4baf88fe8c210f25f2f35ecec5b574ca1c", size = 107025, upload-time = "2026-05-01T23:12:58.867Z" },
+]
+
+[[package]]
+name = "particle"
+version = "1.1.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "attrs" },
+    { name = "hepunits" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/9f/24/1f1a9ce2a72767cf63a8afd0d0d4d1e182da49bd3cea582495c980c6fb80/particle-1.1.1.tar.gz", hash = "sha256:d7145621969dbb1190b32798357c2695a3b4b5a28380b290ad9efd59530da92b", size = 283354, upload-time = "2026-11-17T10:04:05.424Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/38/ff/3de7cd02584dc922502681da3d71046e48ac6d236beb2033ddcb2dd42c25/particle-1.1.1-py3-none-any.whl", hash = "sha256:b0e94f80328b8ff179ea1b847527f8cb896efb8261d07b92c9b5604c80373329", size = 232923, upload-time = "2026-11-17T10:04:03.454Z" },
 ]
 
 [[package]]
