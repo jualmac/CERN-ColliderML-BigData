@@ -1,5 +1,12 @@
-"""CLI entrypoint for the distributed Apache Spark PID benchmark pipeline."""
+"""
+CLI entrypoint for the distributed Apache Spark PID benchmark pipeline.
+"""
 
+########################################################################################################################
+#
+# LIBRARIES
+#
+########################################################################################################################
 from __future__ import annotations
 
 import argparse
@@ -34,7 +41,11 @@ from cern_colliderml_bigdata.spark_pipeline.train import (
 )
 from cern_colliderml_bigdata.spark_pipeline.tune import run_tune
 
-
+########################################################################################################################
+#
+# FUNCTIONS
+#
+########################################################################################################################
 def run_pipeline(
     cfg: PipelineConfig,
     *,

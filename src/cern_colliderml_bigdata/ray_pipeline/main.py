@@ -61,6 +61,7 @@ def _init_ray(cfg: PipelineConfig, timeout_sec: float = 120.0) -> bool:
             num_gpus=num_gpus,
             include_dashboard=False,
             ignore_reinit_error=True,
+            _node_ip_address="127.0.0.1",
         )
         return True
 

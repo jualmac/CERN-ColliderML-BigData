@@ -83,7 +83,7 @@ def evaluate_dataset(
             int(cfg.xgb.cpus_per_worker),
             use_gpu,
         ),
-        concurrency=int(cfg.ray.inference_actors),
+        compute=ray.data.ActorPoolStrategy(size=int(cfg.ray.inference_actors)),
         num_cpus=float(cfg.xgb.cpus_per_worker),
         num_gpus=1.0 if use_gpu else 0.0,
         batch_format="numpy",

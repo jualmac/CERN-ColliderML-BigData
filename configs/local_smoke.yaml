@@ -29,7 +29,7 @@ xgb:
 ray:
   address: local
   placement_strategy: PACK
-  inference_actors: 2
+  inference_actors: 1
   join_partitions: 6
 
 spark:

@@ -29,26 +29,29 @@ def compute_aggregates(pred_df: DataFrame) -> tuple[np.ndarray, float, int]:
         F.col(LABEL_COL).cast("int").alias("y_true"),
         pred_col.alias("y_pred"),
         prob_arr.alias("prob"),
-    )
+    ).persist()
 
-    cm = np.zeros((NUM_CLASSES, NUM_CLASSES), dtype=np.int64)
-    for row in scored.groupBy("y_true", "y_pred").count().collect():
-        y_t = int(row["y_true"])
-        y_p = int(row["y_pred"])
-        if 0 <= y_t < NUM_CLASSES and 0 <= y_p < NUM_CLASSES:
-            cm[y_t, y_p] = int(row["count"])
+    try:
+        cm = np.zeros((NUM_CLASSES, NUM_CLASSES), dtype=np.int64)
+        for row in scored.groupBy("y_true", "y_pred").count().collect():
+            y_t = int(row["y_true"])
+            y_p = int(row["y_pred"])
+            if 0 <= y_t < NUM_CLASSES and 0 <= y_p < NUM_CLASSES:
+                cm[y_t, y_p] = int(row["count"])
 
-    agg_row = scored.select(
-        F.sum(
-            -F.log(
-                F.greatest(
-                    F.element_at(F.col("prob"), F.col("y_true") + F.lit(1)),
-                    F.lit(LOGLOSS_EPS),
+        agg_row = scored.select(
+            F.sum(
+                -F.log(
+                    F.greatest(
+                        F.element_at(F.col("prob"), F.col("y_true") + F.lit(1)),
+                        F.lit(LOGLOSS_EPS),
+                    )
                 )
-            )
-        ).alias("logloss_sum"),
-        F.count(F.lit(1)).alias("n"),
-    ).first()
+            ).alias("logloss_sum"),
+            F.count(F.lit(1)).alias("n"),
+        ).first()
+    finally:
+        scored.unpersist()
 
     n = int(agg_row["n"]) if agg_row is not None else 0
     logloss_sum = float(agg_row["logloss_sum"]) if (agg_row is not None and agg_row["logloss_sum"] is not None) else 0.0
