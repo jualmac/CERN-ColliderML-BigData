@@ -1,0 +1,24 @@
+FROM python:3.13-slim-trixie
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    openjdk-21-jdk-headless \
+    procps \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+
+WORKDIR /opt/build
+COPY pyproject.toml uv.lock ./
+
+ENV UV_PROJECT_ENVIRONMENT=/opt/venv
+RUN uv sync --frozen --no-dev --no-install-project
+
+ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 \
+    PATH="/opt/venv/bin:$PATH" \
+    PYSPARK_PYTHON=/opt/venv/bin/python \
+    SPARK_HOME=/opt/venv/lib/python3.13/site-packages/pyspark \
+    RAY_AUTH_MODE=disabled \
+    PYTHONPATH=/app/src
+
+WORKDIR /app

@@ -71,3 +71,172 @@ services:
       - -filer=${MASTER_IP:-100.76.228.16}:8888
       - -dir=/mnt/shared
       - -allowOthers=true
+
+  monitor:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.compute
+    image: colliderml-compute:latest
+    container_name: colliderml-monitor
+    restart: unless-stopped
+    network_mode: host
+    profiles:
+      - monitor
+    volumes:
+      - /mnt/shared:/data
+      - /sys/fs/cgroup:/sys/fs/cgroup:ro
+      - ${BENCH_DIR:-..}:/app:ro
+    command:
+      - python
+      - -m
+      - cern_colliderml_bigdata.monitor.agent
+      - --out
+      - /data/telemetry/raw
+      - --interval
+      - "1"
+      - --flush-every
+      - "30"
+      - --cgroup
+      - /sys/fs/cgroup/benchmark.slice
+      - --net-iface
+      - tailscale0
+
+  ray-head:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.compute
+    image: colliderml-compute:latest
+    container_name: ray-head
+    network_mode: host
+    cgroup_parent: benchmark.slice
+    cpus: ${NODE_CPUS:-6}
+    mem_limit: ${NODE_MEM:-52g}
+    shm_size: ${RAY_SHM_SIZE:-14g}
+    profiles:
+      - ray-head
+    environment:
+      - RAY_AUTH_MODE=disabled
+      - DATA_DIR=/data
+    volumes:
+      - /mnt/shared:/data
+      - /var/tmp/bench-scratch:/scratch
+      - ${BENCH_DIR:-..}:/app:ro
+    command:
+      - ray
+      - start
+      - --head
+      - --node-ip-address=${NODE_IP:-100.76.228.16}
+      - --port=6379
+      - --dashboard-host=${NODE_IP:-100.76.228.16}
+      - --dashboard-port=8265
+      - --node-manager-port=6380
+      - --object-manager-port=6381
+      - --min-worker-port=20000
+      - --max-worker-port=29999
+      - --num-cpus=${NODE_CPUS:-6}
+      - --num-gpus=${NODE_GPUS:-0}
+      - --memory=${RAY_MEMORY_BYTES:-40802189312}
+      - --object-store-memory=${RAY_OBJECT_STORE_BYTES:-12884901888}
+      - --temp-dir=/scratch/ray
+      - --block
+
+  ray-worker:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.compute
+    image: colliderml-compute:latest
+    container_name: ray-worker
+    network_mode: host
+    cgroup_parent: benchmark.slice
+    cpus: ${NODE_CPUS:-3}
+    mem_limit: ${NODE_MEM:-2560m}
+    shm_size: ${RAY_SHM_SIZE:-640m}
+    profiles:
+      - ray-worker
+    environment:
+      - RAY_AUTH_MODE=disabled
+      - DATA_DIR=/data
+    volumes:
+      - /mnt/shared:/data
+      - /var/tmp/bench-scratch:/scratch
+      - ${BENCH_DIR:-..}:/app:ro
+    command:
+      - ray
+      - start
+      - --address=${MASTER_IP:-100.76.228.16}:6379
+      - --node-ip-address=${NODE_IP:-100.76.228.16}
+      - --node-manager-port=6380
+      - --object-manager-port=6381
+      - --min-worker-port=20000
+      - --max-worker-port=29999
+      - --num-cpus=${NODE_CPUS:-3}
+      - --num-gpus=${NODE_GPUS:-0}
+      - --memory=${RAY_MEMORY_BYTES:-1932735283}
+      - --object-store-memory=${RAY_OBJECT_STORE_BYTES:-536870912}
+      - --temp-dir=/scratch/ray
+      - --block
+
+  spark-master:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.compute
+    image: colliderml-compute:latest
+    container_name: spark-master
+    network_mode: host
+    cgroup_parent: benchmark.slice
+    cpus: 1
+    mem_limit: 1g
+    profiles:
+      - spark-master
+    environment:
+      - SPARK_LOCAL_IP=${MASTER_IP:-100.76.228.16}
+      - SPARK_DAEMON_MEMORY=512m
+      - DATA_DIR=/data
+    volumes:
+      - /mnt/shared:/data
+      - /var/tmp/bench-scratch:/scratch
+      - ${BENCH_DIR:-..}:/app:ro
+    command:
+      - spark-class
+      - org.apache.spark.deploy.master.Master
+      - --host
+      - ${MASTER_IP:-100.76.228.16}
+      - --port
+      - "7077"
+      - --webui-port
+      - "8090"
+
+  spark-worker:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.compute
+    image: colliderml-compute:latest
+    container_name: spark-worker
+    network_mode: host
+    cgroup_parent: benchmark.slice
+    cpus: ${NODE_CPUS:-3}
+    mem_limit: ${NODE_MEM:-2560m}
+    profiles:
+      - spark-worker
+    environment:
+      - SPARK_LOCAL_IP=${NODE_IP:-100.76.228.16}
+      - SPARK_DAEMON_MEMORY=256m
+      - DATA_DIR=/data
+    volumes:
+      - /mnt/shared:/data
+      - /var/tmp/bench-scratch:/scratch
+      - ${BENCH_DIR:-..}:/app:ro
+    command:
+      - spark-class
+      - org.apache.spark.deploy.worker.Worker
+      - spark://${MASTER_IP:-100.76.228.16}:7077
+      - --host
+      - ${NODE_IP:-100.76.228.16}
+      - --cores
+      - "${NODE_CPUS:-3}"
+      - --memory
+      - ${SPARK_WORKER_MEMORY:-1800m}
+      - --webui-port
+      - "8091"
+      - --work-dir
+      - /scratch/spark-work
