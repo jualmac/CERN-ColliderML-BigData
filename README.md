@@ -30,8 +30,9 @@ The entire stack runs on a custom-built 7-node bare-metal Linux cluster hosted a
    │ • SeaweedFS Server  │               │  mithras-01..02     │
    │   (Master + Filer)  │               ├─────────────────────┤
    │ • SeaweedFS Mount   │               │ • SeaweedFS Volume  │
-   │ • Ray Head          │               │ • SeaweedFS Mount   │
-   │ • Spark Master      │               │ • Ray Worker        │
+   │ • 1 Hz Monitor      │               │ • SeaweedFS Mount   │
+   │ • Ray Head (Worker) │               │ • 1 Hz Monitor      │
+   │ • Spark Master+Wrk  │               │ • Ray Worker        │
    └─────────────────────┘               │ • Spark Worker      │
               │                          └─────────────────────┘
               └──────────► /mnt/shared ◄────────────┘
@@ -45,8 +46,9 @@ The entire stack runs on a custom-built 7-node bare-metal Linux cluster hosted a
 | **OS** | Debian 13 (amd64) | Headless SSH on worker nodes; lightweight XFCE (sleep-masked) on `thor-01` and `thor-02`. |
 | **Networking & Security** | Tailscale + UFW | Private WireGuard mesh with static `100.x.y.z` IPs, Tailscale SSH, and UFW dropping all incoming traffic on physical campus Ethernet. |
 | **Distributed Storage** | SeaweedFS (Docker + FUSE) | Pools ~3.26 TiB across all 7 drives into `/mnt/shared` with <100 MB RAM overhead per node. |
-| **Containerization** | Docker (`--net=host`) | Guarantees identical Python/Java/library versions across all 7 nodes; managed via Docker Compose profiles. |
-| **Compute Frameworks** | Ray & Apache Spark | Mutually exclusive compute profiles mounted against `/mnt/shared:/data` for apples-to-apples benchmarking. |
+| **Containerization** | Docker (`--net=host`) | Guarantees identical Python 3.13 / OpenJDK 21 / XGBoost versions across all 7 nodes; managed via Docker Compose profiles. |
+| **Compute & ML** | Ray 2.60 / Apache Spark 4.3 + XGBoost 3.4 | Mutually exclusive compute profiles mounted against `/mnt/shared:/data` for apples-to-apples 8-class PID benchmarking. |
+| **Resource Telemetry** | `monitor/agent.py` (cgroup v2 + NVML) | Framework-agnostic 1 Hz CPU, RAM, GPU, Tailscale network, and disk sampling isolated via `benchmark.slice`. |
 
 ---
 
@@ -54,16 +56,16 @@ The entire stack runs on a custom-built 7-node bare-metal Linux cluster hosted a
 
 All nodes are configured with BIOS AC Power Loss recovery and isolated from the campus LAN via UFW (`allow in on tailscale0`).
 
-| Hostname | Tailscale IP | OS Profile | Role | SeaweedFS Capacity |
+| Hostname | Tailscale IP | Hardware (CPU / RAM / GPU) | Role | SeaweedFS Capacity |
 | :--- | :--- | :--- | :--- | :--- |
-| **`thor-01`** | `100.76.228.16` | Debian 13 (XFCE) | **Coordinator** (SeaweedFS Master/Filer, Ray Head, Spark Master) | ~807 GiB (807 vols) |
-| **`thor-02`** | `100.106.57.105` | Debian 13 (XFCE) | Worker | ~807 GiB (807 vols) |
-| **`mithras-02`** | `100.74.208.127` | Debian 13 (Headless) | Worker | ~849 GiB (849 vols) |
-| **`mithras-01`** | `100.83.26.41` | Debian 13 (Headless) | Worker | ~267 GiB (267 vols) |
-| **`zagreus-01`** | `100.111.234.100` | Debian 13 (Headless) | Worker | ~204 GiB (204 vols) |
-| **`zagreus-02`** | `100.124.193.87` | Debian 13 (Headless) | Worker | ~204 GiB (204 vols) |
-| **`zagreus-03`** | `100.92.15.99` | Debian 13 (Headless) | Worker | ~204 GiB (204 vols) |
-| **Total** | **7 Nodes** | — | **1 Coordinator + 6 Workers** | **~3.26 TiB (3,342 vols)** |
+| **`thor-01`** | `100.76.228.16` | 6C/6T · 62 GiB · NVIDIA TITAN V | **Coordinator** + Worker (SeaweedFS Master/Filer, Ray Head, Spark Master+Worker) | ~807 GiB (807 vols) |
+| **`thor-02`** | `100.106.57.105` | 6C/6T · 62 GiB · NVIDIA TITAN V | Worker | ~807 GiB (807 vols) |
+| **`zagreus-01`** | `100.111.234.100` | 8C/16T · 30 GiB | Worker | ~204 GiB (204 vols) |
+| **`zagreus-02`** | `100.124.193.87` | 8C/16T · 30 GiB | Worker | ~204 GiB (204 vols) |
+| **`zagreus-03`** | `100.92.15.99` | 8C/16T · 30 GiB | Worker | ~204 GiB (204 vols) |
+| **`mithras-02`** | `100.74.208.127` | 4C/4T · 7 GiB | Worker | ~849 GiB (849 vols) |
+| **`mithras-01`** | `100.83.26.41` | 4C/4T · 3 GiB | Worker | ~267 GiB (267 vols) |
+| **Total** | **7 Nodes** | **63 capped CPUs · 2× TITAN V** | **1 Coordinator + 6 Workers** | **~3.26 TiB (3,342 vols)** |
 
 ---
 
@@ -74,7 +76,7 @@ With Tailscale active on your local machine (and `~/.ssh/config` configured), yo
 * **SSH to Coordinator:** `ssh thor-01`
 * **SeaweedFS Master UI:** `http://100.76.228.16:9333`
 * **SeaweedFS Filer UI:** `http://100.76.228.16:8888`
-* **Spark Master UI:** `http://100.76.228.16:8080` *(when Spark profile is active)*
+* **Spark Master UI:** `http://100.76.228.16:8090` *(when Spark profile is active; 8080 is used by SeaweedFS)*
 * **Ray Dashboard:** `http://100.76.228.16:8265` *(when Ray profile is active)*
 
 ---
@@ -83,25 +85,138 @@ With Tailscale active on your local machine (and `~/.ssh/config` configured), yo
 
 ```text
 .
-├── README.md                  # Project overview & cluster inventory
-├── docs/                      # Detailed per-technology setup & troubleshooting guides
-│   ├── tailscale.md           # Tailscale mesh, MagicDNS, SSH config & UFW lockdown
-│   ├── seaweedfs.md           # SeaweedFS server/volume/FUSE mount setup & gotchas
-│   ├── ray.md                 # Ray cluster deployment & configuration (WIP)
-│   └── spark.md               # Apache Spark cluster deployment & configuration (WIP)
-├── docker/                    # Dockerfiles & docker-compose.yml profiles (storage, ray, spark)
-└── src/                       # Benchmark code for CERN ColliderML PID
-    ├── ray/                   # Ray Data / Ray Train pipelines
-    └── spark/                 # PySpark / Spark ML pipelines
+├── README.md                           # Project overview & cluster inventory;
+├── configs/                            # Cluster caps & unified benchmark YAML configs;
+├── docs/                               # Architecture, storage, network, and benchmark protocol docs;
+│   ├── benchmark_protocol.md           # Shared contract, per-node caps, metrics, telemetry, tests;
+│   ├── cern_dataset.md                 # CERN ColliderML-Release-1 table & column reference;
+│   ├── tailscale.md                    # Tailscale mesh, MagicDNS, SSH config & UFW lockdown;
+│   ├── seaweedfs.md                    # SeaweedFS server/volume/FUSE mount setup & gotchas;
+│   ├── ray.md                          # Ray Data / Train / Tune architecture & design
+│   ├── spark.md                        # PySpark SQL / MLlib / SparkXGBClassifier design
+│   ├── ray_smoke_review.md             # Local Ray smoke test notes & warning fixes
+│   └── spark_smoke_review.md           # Local Spark smoke test notes & warning fixes
+├── docker/                             # Compute & SeaweedFS Dockerfiles + Compose profiles
+├── scripts/                            # SSH orchestration, benchmark runner, comparison, download scripts
+├── src/cern_colliderml_bigdata/
+│   ├── common/                         # Shared constants, config, paths, metrics, timing, report schema;
+│   ├── monitor/                        # Framework-agnostic 1 Hz node telemetry agent & summarizer;
+│   ├── ray_pipeline/                   # Ray Data / Ray Train / Ray Tune pipeline;
+│   └── spark_pipeline/                 # PySpark SQL / MLlib / SparkXGBClassifier pipeline;
+└── tests/                              # Unit, Polars parity, end-to-end integration, and cluster tests;
 ```
 
 ---
+## Execution Guide
 
+Step-by-step guide to running the CERN ColliderML Particle Identification (PID) benchmark, from local smoke tests to full 7-node cluster runs.
+
+For the underlying rules, per-node caps, and metric definitions, see [`docs/benchmark_protocol.md`](docs/benchmark_protocol.md).
+
+### Part 1 — Local Verification (Single Machine)
+
+1. **Run the unit test suite** (no dataset download required):
+   ```bash
+   uv run pytest -v -m "not integration and not cluster"
+   ```
+
+2. **Run a local end-to-end smoke test** against a local `ttbar_pu0` sample using [`configs/local_smoke.yaml`](configs/local_smoke.yaml):
+   ```bash
+   export COLLIDERML_INPUT_DIR=/home/jualmac/.cache/colliderml/CERN__ColliderML-Release-1
+
+   uv run python -m cern_colliderml_bigdata.ray_pipeline.main \
+     --config configs/local_smoke.yaml --run-id local-ray
+
+   uv run python -m cern_colliderml_bigdata.spark_pipeline.main \
+     --config configs/local_smoke.yaml --run-id local-spark
+   ```
+
+3. **Compare the local runs** (writes Markdown and CSV):
+   ```bash
+   uv run python scripts/compare_runs.py \
+     --results-root .bench/results --out .bench/comparison.md
+   cat .bench/comparison.md
+   ```
+
+### Part 2 — Full 7-Node Cluster Execution (from `thor-01`)
+
+#### Prerequisites (once)
+
+* **SeaweedFS** is running and `/mnt/shared` is mounted via FUSE on all 7 nodes (see [`docker/start-seaweedfs.sh`](docker/start-seaweedfs.sh) and [`docs/seaweedfs.md`](docs/seaweedfs.md)).
+* **Passwordless SSH** works from `thor-01` to all 7 hostnames defined in [`configs/cluster.yaml`](configs/cluster.yaml).
+* **Dataset is already pulled** into `/mnt/shared` (the pipelines only read Parquet and never download data):
+  * For a cluster sanity check (`dev_pu0.yaml`), pull `ttbar_pu0` via [`scripts/sample_ttbar_pu0.sh`](scripts/sample_ttbar_pu0.sh) into `/mnt/shared/colliderml_sample`.
+  * For the full benchmark (`benchmark_pu200.yaml`), pull `ttbar_pu200` (`tracks` and `particles`) via [`scripts/sample_ttbar_pu200.sh`](scripts/sample_ttbar_pu200.sh) into `/mnt/shared/colliderml_pu200`.
+
+#### Step 1 — Sync Code & Build the Compute Image on All 7 Nodes
+
+```bash
+uv run python scripts/cluster.py sync
+uv run python scripts/cluster.py build
+```
+
+> [!TIP]
+> Pass `--dry-run` to any `scripts/cluster.py` or `scripts/run_benchmark.py` command first to preview the SSH and Docker commands without executing them.
+
+#### Step 2 — Start the Resource Monitor on All 7 Nodes
+
+Keep the monitor running across all benchmark runs so CPU, RAM, GPU, Tailscale network, and disk usage are sampled at 1 Hz into `/mnt/shared/telemetry/raw/`:
+
+```bash
+uv run python scripts/cluster.py up monitor
+uv run python scripts/cluster.py status
+```
+
+#### Step 3 — Cluster Sanity Check on `pu0` (Recommended First)
+
+Run one Ray pass and one Spark pass on [`configs/dev_pu0.yaml`](configs/dev_pu0.yaml) to confirm all 7 nodes register and emit valid reports:
+
+```bash
+uv run python scripts/run_benchmark.py --framework ray   --config configs/dev_pu0.yaml --repetition 1
+uv run python scripts/run_benchmark.py --framework spark --config configs/dev_pu0.yaml --repetition 1
+```
+
+#### Step 4 — Run the `pu200` Benchmark (Interleaved ABBA Order)
+
+[`scripts/run_benchmark.py`](scripts/run_benchmark.py) acquires an exclusive lock, verifies the other framework is completely stopped on all 7 nodes, starts the target framework, drops page caches, records a 60 s idle baseline, runs the pipeline inside Docker, waits 30 s, tears down the framework, and runs the resource summarizer:
+
+```bash
+uv run python scripts/run_benchmark.py --framework ray   --config configs/benchmark_pu200.yaml --repetition 1
+uv run python scripts/run_benchmark.py --framework spark --config configs/benchmark_pu200.yaml --repetition 1
+uv run python scripts/run_benchmark.py --framework spark --config configs/benchmark_pu200.yaml --repetition 2
+uv run python scripts/run_benchmark.py --framework ray   --config configs/benchmark_pu200.yaml --repetition 2
+uv run python scripts/run_benchmark.py --framework ray   --config configs/benchmark_pu200.yaml --repetition 3
+uv run python scripts/run_benchmark.py --framework spark --config configs/benchmark_pu200.yaml --repetition 3
+```
+
+* To run the optional **GPU variant** on `thor-01` and `thor-02`, add `--variant gpu`.
+* Live Web UIs while a framework is running:
+  * **Ray Dashboard:** `http://100.76.228.16:8265`
+  * **Spark Master UI:** `http://100.76.228.16:8090`
+
+#### Step 5 — Generate the Final Ray vs. Spark Comparison Table
+
+```bash
+uv run python scripts/compare_runs.py \
+  --results-root /mnt/shared/results \
+  --out /mnt/shared/results/comparison.md
+```
+
+This writes both `comparison.md` and `comparison.csv` with median and IQR across repetitions for stage wall times, cluster CPU core-seconds, peak RAM, GPU utilization, and test metrics (`macro_f1`, `mlogloss`, `accuracy`). Per-run artifacts are stored under `/mnt/shared/results/<framework>/<run_id>/` (`report.json`, `resources.json`, `protocol.json`).
+
+#### Stopping the Monitor When Finished
+
+```bash
+uv run python scripts/cluster.py down monitor
+```
+
+
+---
 ## Project Progress
 
 - [x] Hardware & BIOS configuration (Restore on AC Power Loss, Debian 13 installation)
 - [x] Tailscale mesh networking, Tailscale SSH, and UFW firewall lockdown
 - [x] SeaweedFS distributed storage deployment (~3.26 TiB pooled) and FUSE mount (`/mnt/shared`)
-- [ ] Docker Compose orchestration (`storage`, `ray`, and `spark` profiles)
-- [ ] CERN ColliderML-Release-1 dataset ingestion into `/mnt/shared`
-- [ ] Ray & Spark Particle Identification (PID) benchmark implementation and evaluation
+- [x] Docker Compose orchestration (`storage`, `monitor`, `ray`, and `spark` profiles) and cluster runner scripts
+- [x] Ray & Spark Particle Identification (PID) benchmark pipelines, resource telemetry, and unit/integration tests
+- [ ] Full `ttbar_pu200` dataset ingestion into `/mnt/shared` and live 7-node cluster benchmark runs

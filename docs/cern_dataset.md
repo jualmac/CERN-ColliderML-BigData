@@ -1,3 +1,5 @@
+# CERN ColliderML-Release-1 Dataset Reference
+
 Dataset of simulated high-energy particles from CERN. Generated using a program called **Open Data Detector (ODD)**, which is supposed to represent a generic Particle Collider. This dataset is meant for Machine Learning. In the context of this project, I'll be performing a Particle Identification Multi-Classification task using `ttbar` collisions channel, that is, a top quark and top antiquark generating collision;
 
 * Pileup (`pu0` vs. `pu200`): Pileup is the number of simultaneous background proton collisions overlapping the main collision. Choosing the `pu200` will give back a whole lot of data when comparing to the `pu0` pileup;
@@ -71,4 +73,14 @@ The dataset is separated into 4 distinct tables, with a shared `event_id` betwee
 | `qop`                  | list<float32>      | Charge divided by momentum (e/GeV)          |
 | `hit_ids`              | list<list<uint32>> | List of tracker hit IDs on this track       |
 
-In my ML problem, the `particles` table is going to be the target (*y*), while the `tracks` is going to be the features (*X*). To be more specific, only the `pdg_id` coming from the `particles` table will be the target, as the other information, such as energy and charge, are already the output of a model and are based on the information from `tracks`, therefore, it would be data leakage; 
+In my ML problem, the `particles` table is going to be the target (*y*), while the `tracks` is going to be the features (*X*). To be more specific, only the `pdg_id` coming from the `particles` table will be the target, as the other information, such as energy and charge, are already the output of a model and are based on the information from `tracks`, therefore, it would be data leakage.
+
+---
+
+# Project Usage Summary
+
+* **Ingestion (separate from pipelines):** Pulled offline into `/mnt/shared` via [`scripts/sample_ttbar_pu0.sh`](../scripts/sample_ttbar_pu0.sh) (`pu0`) and [`scripts/sample_ttbar_pu200.sh`](../scripts/sample_ttbar_pu200.sh) (`pu200`).
+* **Join key:** Inner join on `(event_id, tracks.majority_particle_id == particles.particle_id)` preserving unsigned 64-bit IDs (`uint64` in Arrow, `DecimalType(20,0)` in Spark).
+* **9 Features (`X`, all `float32`):** Raw `d0`, `z0`, `phi`, `theta`, `qop` plus derived `n_hits = len(hit_ids)`, $p = |1/\text{qop}|$, $p_T = p \sin(\theta)$, and $\eta = -\ln(\tan(\theta/2))$.
+* **8 Signed Target Classes (`y`, `0..7`):** `211` ($\pi^+$), `-211` ($\pi^-$), `321` ($K^+$), `-321` ($K^-$), `2212` ($p$), `-2212` ($\bar{p}$), `-11` ($e^+$), `11` ($e^-$).
+* See [`benchmark_protocol.md`](benchmark_protocol.md) §3 for the full locked ETL contract, numerical guards, and event-level split rules.

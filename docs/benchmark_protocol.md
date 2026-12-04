@@ -15,17 +15,14 @@ Reference docs: [`cern_dataset.md`](cern_dataset.md) (schema), [`seaweedfs.md`](
 4. Unit tests for the shared code and for both pipelines, plus a cross-framework parity test.
 
 **Non-Goals**
-* **Downloading data.** The pipelines only **read** Parquet that is already on `/mnt/shared` (host) = `/data` (container). Ingestion is done separately by [`./scripts/sample_ttbar_pu0.sh`](../src/cern_colliderml_bigdata/./scripts/sample_ttbar_pu0.sh) (and its future pu200 version). Pipeline code must **never import `colliderml` or call any download API**. If the input is missing, it fails fast with a clear error.
+* **Downloading data.** The pipelines only **read** Parquet that is already on `/mnt/shared` (host) = `/data` (container). Ingestion is done separately by [`scripts/sample_ttbar_pu0.sh`](../scripts/sample_ttbar_pu0.sh) and [`scripts/sample_ttbar_pu200.sh`](../scripts/sample_ttbar_pu200.sh). Pipeline code must **never import `colliderml` or call any download API**. If the input is missing, it fails fast with a clear error.
 * Running Ray and Spark at the same time (see §6).
 
 ---
 
 ## 2. Cluster & Resource Parity
 
-### 2.1 Hardware inventory (fill in before implementing)
-
-> [!IMPORTANT]
-> No doc lists per-node CPU/RAM yet. Resource caps (§2.2) depend on these numbers. Collect them with `nproc; free -g; nvidia-smi -L` on every node.
+### 2.1 Hardware inventory
 
 | Host | Tailscale IP | Physical cores / threads | RAM (GiB) | GPU |
 |---|---|---|---|---|
@@ -335,7 +332,9 @@ docker/
 scripts/
 ├── cluster.py                   # SSH + Docker Compose sync, build, up, down, check, drop-caches
 ├── run_benchmark.py             # §6 protocol runner (lock, preflight, idle baseline, teardown)
-└── compare_runs.py              # median & IQR summary table (Markdown + CSV)
+├── compare_runs.py              # median & IQR summary table (Markdown + CSV)
+├── sample_ttbar_pu0.sh          # standalone ColliderML pu0 download helper
+└── sample_ttbar_pu200.sh        # standalone ColliderML pu200 download helper
 src/cern_colliderml_bigdata/
 ├── common/          constants.py  paths.py  metrics.py  report.py  timing.py  config.py
 ├── monitor/         agent.py  summarize.py
