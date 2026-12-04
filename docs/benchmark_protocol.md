@@ -15,7 +15,7 @@ Reference docs: [`cern_dataset.md`](cern_dataset.md) (schema), [`seaweedfs.md`](
 4. Unit tests for the shared code and for both pipelines, plus a cross-framework parity test.
 
 **Non-Goals**
-* **Downloading data.** The pipelines only **read** Parquet that is already on `/mnt/shared` (host) = `/data` (container). Ingestion is done separately by [`sample.sh`](../src/cern_colliderml_bigdata/sample.sh) (and its future pu200 version). Pipeline code must **never import `colliderml` or call any download API**. If the input is missing, it fails fast with a clear error.
+* **Downloading data.** The pipelines only **read** Parquet that is already on `/mnt/shared` (host) = `/data` (container). Ingestion is done separately by [`./scripts/sample_ttbar_pu0.sh`](../src/cern_colliderml_bigdata/./scripts/sample_ttbar_pu0.sh) (and its future pu200 version). Pipeline code must **never import `colliderml` or call any download API**. If the input is missing, it fails fast with a clear error.
 * Running Ray and Spark at the same time (see §6).
 
 ---
@@ -84,7 +84,7 @@ Reference docs: [`cern_dataset.md`](cern_dataset.md) (schema), [`seaweedfs.md`](
 <input_dir>/<channel>_<pileup>_tracks/data/<channel>_<pileup>_tracks/*.parquet
 <input_dir>/<channel>_<pileup>_particles/data/<channel>_<pileup>_particles/*.parquet
 ```
-* `input_dir` defaults to `/data/colliderml_sample/CERN__ColliderML-Release-1` (what `sample.sh` writes to `/mnt/shared/colliderml_sample`).
+* `input_dir` defaults to `/data/colliderml_sample/CERN__ColliderML-Release-1` (what `./scripts/sample_ttbar_pu0.sh` writes to `/mnt/shared/colliderml_sample`).
 * Projected columns only: tracks → `event_id, majority_particle_id, d0, z0, phi, theta, qop, hit_ids`; particles → `event_id, particle_id, pdg_id`.
 * Before the run, the input **fingerprint** goes into the report: file list, total bytes and number of events.
 * `particle_id` / `majority_particle_id` are **`uint64`**. Never cast them to a signed 64-bit int (overflow risk). Spark reads them as `DecimalType(20,0)`, Arrow as `uint64`. Join on the native type.
