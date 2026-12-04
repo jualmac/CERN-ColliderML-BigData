@@ -1,0 +1,66 @@
+head: thor-01
+master_ip: 100.76.228.16
+nodes:
+  - host: thor-01
+    ip: 100.76.228.16
+    cpus: 6
+    mem_limit: "52g"
+    ray_memory_gb: 38
+    ray_object_store_gb: 12
+    ray_shm_size: "14g"
+    spark_worker_memory: "48g"
+    gpus: 1
+  - host: thor-02
+    ip: 100.106.57.105
+    cpus: 6
+    mem_limit: "56g"
+    ray_memory_gb: 42
+    ray_object_store_gb: 12
+    ray_shm_size: "14g"
+    spark_worker_memory: "52g"
+    gpus: 1
+  - host: zagreus-01
+    ip: 100.111.234.100
+    cpus: 15
+    mem_limit: "26g"
+    ray_memory_gb: 19
+    ray_object_store_gb: 6
+    ray_shm_size: "7g"
+    spark_worker_memory: "24g"
+    gpus: 0
+  - host: zagreus-02
+    ip: 100.124.193.87
+    cpus: 15
+    mem_limit: "26g"
+    ray_memory_gb: 19
+    ray_object_store_gb: 6
+    ray_shm_size: "7g"
+    spark_worker_memory: "24g"
+    gpus: 0
+  - host: zagreus-03
+    ip: 100.92.15.99
+    cpus: 15
+    mem_limit: "26g"
+    ray_memory_gb: 19
+    ray_object_store_gb: 6
+    ray_shm_size: "7g"
+    spark_worker_memory: "24g"
+    gpus: 0
+  - host: mithras-02
+    ip: 100.74.208.127
+    cpus: 3
+    mem_limit: "5500m"
+    ray_memory_gb: 4.0
+    ray_object_store_gb: 1.0
+    ray_shm_size: "1536m"
+    spark_worker_memory: "4g"
+    gpus: 0
+  - host: mithras-01
+    ip: 100.83.26.41
+    cpus: 3
+    mem_limit: "2560m"
+    ray_memory_gb: 1.8
+    ray_object_store_gb: 0.5
+    ray_shm_size: "640m"
+    spark_worker_memory: "1800m"
+    gpus: 0

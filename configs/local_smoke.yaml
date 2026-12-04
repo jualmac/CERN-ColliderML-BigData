@@ -1,0 +1,47 @@
+dataset:
+  name: ttbar_pu0
+  channel: ttbar
+  pileup: pu0
+  input_dir: /home/jualmac/.cache/colliderml/CERN__ColliderML-Release-1
+
+paths:
+  processed_root: .bench/processed
+  results_root: .bench/results
+  ray_storage: .bench/ray_results
+  telemetry_root: .bench/telemetry
+
+cluster_file: configs/cluster.yaml
+expected_nodes: 1
+local: true
+
+etl:
+  partitions_per_core: 3
+  collect_stats: false
+
+xgb:
+  num_workers: 2
+  cpus_per_worker: 1
+  num_boost_round: 20
+  early_stopping_rounds: 5
+  grid:
+    max_depth: [4, 6]
+
+ray:
+  address: local
+  placement_strategy: PACK
+  inference_actors: 2
+  join_partitions: 6
+
+spark:
+  master: local[2]
+  driver_host: 127.0.0.1
+  driver_port: 7078
+  blockmanager_port: 7079
+  driver_memory: 2g
+  executor_cores: 1
+  etl_executor_memory: 1g
+  train_executor_memory: 1g
+  shuffle_partitions: 8
+  local_dir: /tmp/spark-local
+  event_log_dir: .bench/spark-events
+  local_cores: 2

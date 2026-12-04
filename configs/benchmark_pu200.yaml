@@ -1,0 +1,49 @@
+dataset:
+  name: ttbar_pu200
+  channel: ttbar
+  pileup: pu200
+  input_dir: /data/colliderml_pu200/CERN__ColliderML-Release-1
+
+paths:
+  processed_root: /data/processed
+  results_root: /data/results
+  ray_storage: /data/ray_results
+  telemetry_root: /data/telemetry
+
+cluster_file: configs/cluster.yaml
+expected_nodes: 7
+local: false
+
+etl:
+  partitions_per_core: 3
+  collect_stats: false
+
+xgb:
+  num_workers: 7
+  cpus_per_worker: 3
+  num_boost_round: 300
+  early_stopping_rounds: 20
+  grid:
+    max_depth: [6, 8]
+    learning_rate: [0.05, 0.1]
+    min_child_weight: [1.0, 5.0]
+
+ray:
+  address: auto
+  placement_strategy: STRICT_SPREAD
+  inference_actors: 7
+  join_partitions: null
+
+spark:
+  master: spark://100.76.228.16:7077
+  driver_host: 100.76.228.16
+  driver_port: 7078
+  blockmanager_port: 7079
+  driver_memory: 4g
+  executor_cores: 3
+  etl_executor_memory: 1g
+  train_executor_memory: 768m
+  shuffle_partitions: 256
+  local_dir: /scratch/spark
+  event_log_dir: /data/spark-events
+  local_cores: 4
