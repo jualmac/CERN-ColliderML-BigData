@@ -50,17 +50,6 @@ prepare_node() {
   read -r -d '' remote_cmd <<'EOF' || true
 set -euo pipefail
 
-# Ensure local data dir and FUSE mount point exist
-if [[ ! -d /var/seaweedfs/data || ! -d /mnt/shared ]]; then
-  sudo mkdir -p /var/seaweedfs/data /mnt/shared
-fi
-
-# Ensure /mnt is a shared mount point so FUSE mounts propagate from the container to the host
-if ! findmnt -no PROPAGATION /mnt 2>/dev/null | grep -qw shared; then
-  sudo mount --bind /mnt /mnt
-  sudo mount --make-rshared /mnt
-fi
-
 # Remove any legacy non-Compose seaweedfs containers so Compose can take over cleanly
 # (does NOT touch /var/seaweedfs/data)
 for cname in seaweedfs-mount seaweedfs-volume seaweedfs-server; do
@@ -73,11 +62,23 @@ for cname in seaweedfs-mount seaweedfs-volume seaweedfs-server; do
   fi
 done
 
-# Clear any stale /mnt/shared mount if seaweedfs-mount is not currently running
-if mount | grep -q ' on /mnt/shared '; then
-  if ! docker ps --format '{{.Names}}' | grep -qx 'seaweedfs-mount'; then
-    sudo umount -l /mnt/shared 2>/dev/null || true
-  fi
+# Clear any stale /mnt/shared FUSE mount(s) BEFORE checking/creating /mnt/shared
+# (a stale FUSE mount causes `[[ ! -d /mnt/shared ]]` and `mkdir -p` to fail with ENOTCONN)
+if ! docker ps --format '{{.Names}}' | grep -qx 'seaweedfs-mount'; then
+  while mount | grep -q ' on /mnt/shared '; do
+    sudo umount -l /mnt/shared 2>/dev/null || break
+  done
+fi
+
+# Ensure local data dir and FUSE mount point exist
+if [[ ! -d /var/seaweedfs/data || ! -d /mnt/shared ]]; then
+  sudo mkdir -p /var/seaweedfs/data /mnt/shared
+fi
+
+# Ensure /mnt is a shared mount point so FUSE mounts propagate from the container to the host
+if ! findmnt -no PROPAGATION /mnt 2>/dev/null | grep -qw shared; then
+  sudo mount --bind /mnt /mnt
+  sudo mount --make-rshared /mnt
 fi
 EOF
 
@@ -111,13 +112,13 @@ start_master_node() {
 
   log "Starting seaweedfs-server on ${MASTER_HOST} (${MASTER_IP})"
   ssh "${SSH_OPTS[@]}" "$MASTER_HOST" \
-    "cd ${REMOTE_DIR} && MASTER_IP=${MASTER_IP} docker compose --profile storage-server up -d --build seaweedfs-server"
+    "cd ${REMOTE_DIR} && MASTER_IP=${MASTER_IP} NODE_IP=${MASTER_IP} docker compose --profile storage-server up -d --build seaweedfs-server"
 
   wait_for_master_and_filer
 
   log "Starting seaweedfs-mount on ${MASTER_HOST}"
   ssh "${SSH_OPTS[@]}" "$MASTER_HOST" \
-    "cd ${REMOTE_DIR} && MASTER_IP=${MASTER_IP} docker compose --profile storage-server up -d --build seaweedfs-mount"
+    "cd ${REMOTE_DIR} && MASTER_IP=${MASTER_IP} NODE_IP=${MASTER_IP} docker compose --profile storage-server up -d --build seaweedfs-mount"
 
   local chmod_cmd
   read -r -d '' chmod_cmd <<'EOF' || true
