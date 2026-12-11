@@ -142,7 +142,7 @@ For the underlying rules, per-node caps, and metric definitions, see [`docs/benc
 
 #### Prerequisites (once)
 
-* **SeaweedFS** is running and `/mnt/shared` is mounted via FUSE on all 7 nodes (see [`docker/start-seaweedfs.sh`](docker/start-seaweedfs.sh) and [`docs/seaweedfs.md`](docs/seaweedfs.md)).
+* **SeaweedFS** is running and `/mnt/shared` is mounted via FUSE on all 7 nodes (see [`scripts/start-seaweedfs.sh`](scripts/start-seaweedfs.sh) and [`docs/seaweedfs.md`](docs/seaweedfs.md)).
 * **Passwordless SSH** works from `thor-01` to all 7 hostnames defined in [`configs/cluster.yaml`](configs/cluster.yaml).
 * **Dataset is already pulled** into `/mnt/shared` (the pipelines only read Parquet and never download data):
   * For a cluster sanity check (`dev_pu0.yaml`), pull `ttbar_pu0` via [`scripts/sample_ttbar_pu0.sh`](scripts/sample_ttbar_pu0.sh) into `/mnt/shared/colliderml_sample`.

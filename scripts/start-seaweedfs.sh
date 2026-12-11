@@ -6,6 +6,7 @@ set -euo pipefail
 #   - workers: seaweedfs-volume + seaweedfs-mount
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DOCKER_DIR="$(cd "${SCRIPT_DIR}/../docker" && pwd)"
 REMOTE_DIR="${REMOTE_DIR:-~/seaweedfs-docker}"
 
 MASTER_HOST="thor-01"
@@ -37,9 +38,9 @@ sync_docker_files() {
   log "Syncing Docker files to ${host}:${REMOTE_DIR}"
   ssh "${SSH_OPTS[@]}" "$host" "mkdir -p ${REMOTE_DIR}"
   scp -q "${SSH_OPTS[@]}" \
-    "${SCRIPT_DIR}/docker-compose.yml" \
-    "${SCRIPT_DIR}/Dockerfile.seaweedfs" \
-    "${SCRIPT_DIR}/Dockerfile.seaweedfs-mount" \
+    "${DOCKER_DIR}/docker-compose.yml" \
+    "${DOCKER_DIR}/Dockerfile.seaweedfs" \
+    "${DOCKER_DIR}/Dockerfile.seaweedfs-mount" \
     "${host}:${REMOTE_DIR}/"
 }
 
@@ -168,13 +169,17 @@ EOF
   done
 
   local host
+  local failed=0
   for host in "${all_hosts[@]}"; do
-    if ssh "${SSH_OPTS[@]}" "$host" "mount | grep -q ' on /mnt/shared '"; then
+    if ssh "${SSH_OPTS[@]}" "$host" "for i in \$(seq 1 10); do mount | grep -q ' on /mnt/shared ' && exit 0; sleep 1; done; exit 1"; then
       printf '  [OK]   %s: /mnt/shared mounted\n' "$host"
     else
       printf '  [FAIL] %s: /mnt/shared NOT mounted\n' "$host" >&2
+      failed=1
     fi
   done
+
+  return "$failed"
 }
 
 main() {
