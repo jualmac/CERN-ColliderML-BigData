@@ -233,4 +233,6 @@ uv run python scripts/cluster.py down monitor
 - [x] SeaweedFS distributed storage deployment (~3.26 TiB pooled) and FUSE mount (`/mnt/shared`)
 - [x] Docker Compose orchestration (`storage`, `monitor`, `ray`, and `spark` profiles) and cluster runner scripts
 - [x] Ray & Spark Particle Identification (PID) benchmark pipelines, resource telemetry, and unit/integration tests
-- [ ] Full `ttbar_pu200` dataset ingestion into `/mnt/shared` and live 7-node cluster benchmark runs
+- [x] Full `ttbar_pu200` dataset ingestion into `/mnt/shared` and live 7-node cluster benchmark runs
+- [ ] Final benchmarking with the `ttbar_pu200` dataset;
+- [ ] Wiki-style documentation;

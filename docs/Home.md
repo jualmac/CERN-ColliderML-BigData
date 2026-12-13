@@ -9,6 +9,7 @@ Distributed Machine Learning benchmark comparing **Ray** and **Apache Spark** on
 |---|---|
 | [Tailscale](Tailscale) | Private WireGuard mesh, MagicDNS, Tailscale SSH, and UFW firewall lockdown |
 | [SeaweedFS](SeaweedFS) | Distributed POSIX storage (`/mnt/shared`, ~3.26 TiB) across all 7 nodes via Docker + FUSE |
+| [Cluster Orchestration](Cluster-Orchestration) | SSH + Docker Compose orchestration (`scripts/cluster.py`), design trade-offs vs. Ansible/Swarm/k3s, and command reference |
 
 ### Data
 | Page | Description |
