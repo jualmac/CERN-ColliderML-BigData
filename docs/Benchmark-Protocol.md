@@ -1,8 +1,8 @@
 # Ray vs. Spark Benchmark Protocol (Shared Contract)
 
-This document holds **everything both pipelines have to agree on**. [`ray.md`](ray.md) and [`spark.md`](spark.md) only describe how each framework implements this contract. If a rule is written here, neither framework plan may override it.
+This document holds **everything both pipelines have to agree on**. [Pipeline Architectures](Pipeline-Architectures) describes how Ray and Spark implement this contract. If a rule is written here, neither framework plan may override it.
 
-Reference docs: [`cern_dataset.md`](cern_dataset.md) (schema), [`seaweedfs.md`](seaweedfs.md) (storage), [`tailscale.md`](tailscale.md) (network).
+Reference docs: [CERN Dataset](CERN-Dataset) (schema), [SeaweedFS](SeaweedFS) (storage), [Tailscale](Tailscale) (network).
 
 ---
 
@@ -15,7 +15,7 @@ Reference docs: [`cern_dataset.md`](cern_dataset.md) (schema), [`seaweedfs.md`](
 4. Unit tests for the shared code and for both pipelines, plus a cross-framework parity test.
 
 **Non-Goals**
-* **Downloading data.** The pipelines only **read** Parquet that is already on `/mnt/shared` (host) = `/data` (container). Ingestion is done separately by [`scripts/sample_ttbar_pu0.sh`](../scripts/sample_ttbar_pu0.sh) and [`scripts/sample_ttbar_pu200.sh`](../scripts/sample_ttbar_pu200.sh). Pipeline code must **never import `colliderml` or call any download API**. If the input is missing, it fails fast with a clear error.
+* **Downloading data.** The pipelines only **read** Parquet that is already on `/mnt/shared` (host) = `/data` (container). Ingestion is done separately by [`scripts/sample_ttbar_pu0.sh`](https://github.com/jualmac/CERN-ColliderML-BigData/blob/main/scripts/sample_ttbar_pu0.sh) and [`scripts/sample_ttbar_pu200.sh`](https://github.com/jualmac/CERN-ColliderML-BigData/blob/main/scripts/sample_ttbar_pu200.sh). Pipeline code must **never import `colliderml` or call any download API**. If the input is missing, it fails fast with a clear error.
 * Running Ray and Spark at the same time (see §6).
 
 ---

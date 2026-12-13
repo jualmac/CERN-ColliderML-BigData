@@ -1,0 +1,33 @@
+# CERN ColliderML BigData
+
+Distributed Machine Learning benchmark comparing **Ray** and **Apache Spark** on an 8-class Particle Identification (PID) task using the **CERN ColliderML-Release-1** dataset. All pipelines run on a 7-node bare-metal Linux cluster at INF/UFRGS connected over a private **Tailscale** mesh and backed by **SeaweedFS** pooled storage (`/mnt/shared`).
+
+## Pages
+
+### Infrastructure
+| Page | Description |
+|---|---|
+| [Tailscale](Tailscale) | Private WireGuard mesh, MagicDNS, Tailscale SSH, and UFW firewall lockdown |
+| [SeaweedFS](SeaweedFS) | Distributed POSIX storage (`/mnt/shared`, ~3.26 TiB) across all 7 nodes via Docker + FUSE |
+
+### Data
+| Page | Description |
+|---|---|
+| [CERN Dataset](CERN-Dataset) | CERN ColliderML-Release-1 table schemas, physics channels, features, and 8-class target mapping |
+
+### Frameworks
+| Page | Description |
+|---|---|
+| [Ray](Ray) | Distributed Python runtime, Ray Data/Train/Tune components, and cluster deployment |
+| [Spark](Spark) | Apache Spark JVM engine, SQL/MLlib/`SparkXGBClassifier` stack, and cluster deployment |
+
+### Benchmark
+| Page | Description |
+|---|---|
+| [Benchmark Protocol](Benchmark-Protocol) | Shared data contract, per-node resource caps, metrics, telemetry, and ABBA run protocol |
+| [Pipeline Architectures](Pipeline-Architectures) | Ray and Spark pipeline architectures, module maps, stages, and test criteria |
+| [Smoke Tests](Smoke-Tests) | Local smoke test timing/metric baselines and known warning statuses |
+
+## Running the Benchmark
+
+See the [Execution Guide](https://github.com/jualmac/CERN-ColliderML-BigData#execution-guide) in the repository README for local smoke tests and 7-node cluster commands.

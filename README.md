@@ -87,15 +87,17 @@ With Tailscale active on your local machine (and `~/.ssh/config` configured), yo
 .
 ├── README.md                           # Project overview & cluster inventory;
 ├── configs/                            # Cluster caps & unified benchmark YAML configs;
-├── docs/                               # Architecture, storage, network, and benchmark protocol docs;
-│   ├── benchmark_protocol.md           # Shared contract, per-node caps, metrics, telemetry, tests;
-│   ├── cern_dataset.md                 # CERN ColliderML-Release-1 table & column reference;
-│   ├── tailscale.md                    # Tailscale mesh, MagicDNS, SSH config & UFW lockdown;
-│   ├── seaweedfs.md                    # SeaweedFS server/volume/FUSE mount setup & gotchas;
-│   ├── ray.md                          # Ray Data / Train / Tune architecture & design
-│   ├── spark.md                        # PySpark SQL / MLlib / SparkXGBClassifier design
-│   ├── ray_smoke_review.md             # Local Ray smoke test notes & warning fixes
-│   └── spark_smoke_review.md           # Local Spark smoke test notes & warning fixes
+├── docs/                               # Wiki-ready architecture, storage, network, and protocol docs;
+│   ├── Home.md                         # Wiki landing page & documentation index;
+│   ├── _Sidebar.md                     # GitHub Wiki navigation sidebar;
+│   ├── Benchmark-Protocol.md           # Shared contract, per-node caps, metrics, telemetry, tests;
+│   ├── CERN-Dataset.md                 # CERN ColliderML-Release-1 table & column reference;
+│   ├── Tailscale.md                    # Tailscale mesh, MagicDNS, SSH config & UFW lockdown;
+│   ├── SeaweedFS.md                    # SeaweedFS server/volume/FUSE mount setup & gotchas;
+│   ├── Ray.md                          # Ray runtime overview, components, and cluster deployment;
+│   ├── Spark.md                        # Apache Spark overview, components, and cluster deployment;
+│   ├── Pipeline-Architectures.md       # Ray and Spark pipeline architectures, stages & module maps;
+│   └── Smoke-Tests.md                  # Local smoke test baselines & known warning statuses;
 ├── docker/                             # Compute & SeaweedFS Dockerfiles + Compose profiles
 ├── scripts/                            # SSH orchestration, benchmark runner, comparison, download scripts
 ├── src/cern_colliderml_bigdata/
@@ -111,7 +113,7 @@ With Tailscale active on your local machine (and `~/.ssh/config` configured), yo
 
 Step-by-step guide to running the CERN ColliderML Particle Identification (PID) benchmark, from local smoke tests to full 7-node cluster runs.
 
-For the underlying rules, per-node caps, and metric definitions, see [`docs/benchmark_protocol.md`](docs/benchmark_protocol.md).
+For the underlying rules, per-node caps, and metric definitions, see [`docs/Benchmark-Protocol.md`](docs/Benchmark-Protocol.md). (Pages in `docs/` are formatted for the repository Wiki.)
 
 ### Part 1 — Local Verification (Single Machine)
 
@@ -142,7 +144,7 @@ For the underlying rules, per-node caps, and metric definitions, see [`docs/benc
 
 #### Prerequisites (once)
 
-* **SeaweedFS** is running and `/mnt/shared` is mounted via FUSE on all 7 nodes (start with [`scripts/start-seaweedfs.sh`](scripts/start-seaweedfs.sh), stop without deleting data with [`scripts/stop-seaweedfs.sh`](scripts/stop-seaweedfs.sh); see [`docs/seaweedfs.md`](docs/seaweedfs.md)).
+* **SeaweedFS** is running and `/mnt/shared` is mounted via FUSE on all 7 nodes (start with [`scripts/start-seaweedfs.sh`](scripts/start-seaweedfs.sh), stop without deleting data with [`scripts/stop-seaweedfs.sh`](scripts/stop-seaweedfs.sh); see [`docs/SeaweedFS.md`](docs/SeaweedFS.md)).
   * **Quick status check (all 7 nodes):**
     ```bash
     # Containers across all 7 nodes (seaweedfs, monitor, ray, spark)
