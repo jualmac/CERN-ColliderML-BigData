@@ -2,6 +2,7 @@
 * [Tailscale](Tailscale)
 * [SeaweedFS](SeaweedFS)
 * [Cluster Orchestration](Cluster-Orchestration)
+* [thor-01 Faulty RAM](Thor-01-Faulty-RAM)
 
 **Data**
 * [CERN Dataset](CERN-Dataset)
