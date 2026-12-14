@@ -1,6 +1,6 @@
 # Tailscale & Network Lockdown
 
-Networking and security setup for the 7-node Debian 13 cluster at INF/UFRGS (`thor`, `zagreus`, and `mithras` hosts).
+Networking and security setup for the 4-node Debian 13 cluster at INF/UFRGS (`thor-02` and `zagreus-01..03`).
 
 ## Why Tailscale
 
@@ -10,21 +10,20 @@ Operating on a shared university network imposes three constraints:
 * **Dynamic LAN IPs:** Local IP addresses can change after reboots, breaking static Ray and Spark cluster configurations.
 * **Shared LAN exposure:** Multiple labs share the network, so cluster nodes must not expose open ports to campus traffic.
 
-Tailscale builds a private WireGuard mesh across all 7 nodes and client machines, assigning each node a persistent `100.x.y.z` IP and enabling Tailscale SSH without opening physical Ethernet ports.
+Tailscale builds a private WireGuard mesh across all 4 active nodes and client machines, assigning each node a persistent `100.x.y.z` IP and enabling Tailscale SSH without opening physical Ethernet ports.
 
 ## Cluster Inventory
 
-All nodes run Debian 13 (headless SSH-only on `zagreus` and `mithras`; lightweight XFCE on `thor-01` and `thor-02`).
+All active nodes run Debian 13 (headless SSH-only on `zagreus-01..03`; lightweight XFCE on `thor-02`).
 
 | Hostname | Tailscale IP | Role |
 |---|---|---|
-| `thor-01` | `100.76.228.16` | Coordinator (Ray Head / Spark Master / SeaweedFS Master) |
-| `thor-02` | `100.106.57.105` | Worker |
+| `thor-02` | `100.106.57.105` | Coordinator (Ray Head / Spark Master / SeaweedFS Master) |
 | `zagreus-01` | `100.111.234.100` | Worker |
 | `zagreus-02` | `100.124.193.87` | Worker |
 | `zagreus-03` | `100.92.15.99` | Worker |
-| `mithras-01` | `100.83.26.41` | Worker |
-| `mithras-02` | `100.74.208.127` | Worker |
+
+> **Note:** `thor-01` (`100.76.228.16`) was originally the coordinator node but was dropped due to [faulty RAM](Thor-01-Faulty-RAM), and `mithras-01` (`100.83.26.41`) / `mithras-02` (`100.74.208.127`) were dropped because they were too slow.
 
 ## Node Setup
 
@@ -65,11 +64,11 @@ sudo ufw --force enable
 
 ### Additional Host Settings
 
-* **Prevent sleep on XFCE nodes (`thor-01` and `thor-02`):** Mask systemd sleep targets so idle desktop sessions never suspend compute nodes:
+* **Prevent sleep on XFCE node (`thor-02`):** Mask systemd sleep targets so idle desktop sessions never suspend compute nodes:
   ```bash
   sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target
   ```
-* **Key expiry:** Disable key expiry for all 7 nodes in the Tailscale Admin Console (`Machines`) so nodes do not disconnect after 180 days.
+* **Key expiry:** Disable key expiry for all active nodes in the Tailscale Admin Console (`Machines`) so nodes do not disconnect after 180 days.
 
 ## Troubleshooting
 

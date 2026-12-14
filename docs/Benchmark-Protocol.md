@@ -9,7 +9,7 @@ Reference docs: [CERN Dataset](CERN-Dataset) (schema), [SeaweedFS](SeaweedFS) (s
 ## 1. Goals & Non-Goals
 
 **Goals**
-1. Run the same PID pipeline (read → ETL → train → tune → evaluate) on **all 7 nodes** in **Ray** and in **Spark**.
+1. Run the same PID pipeline (read → ETL → train → tune → evaluate) on **all 4 active nodes** in **Ray** and in **Spark**.
 2. Measure **wall time per stage** and **CPU / RAM / GPU / network / disk usage per node and per stage** with one tool that doesn't depend on either framework.
 3. Produce **identical ML metrics** (same definitions and the same code) for both frameworks.
 4. Unit tests for the shared code and for both pipelines, plus a cross-framework parity test.
@@ -26,32 +26,26 @@ Reference docs: [CERN Dataset](CERN-Dataset) (schema), [SeaweedFS](SeaweedFS) (s
 
 | Host | Tailscale IP | Physical cores / threads | RAM (GiB) | GPU |
 |---|---|---|---|---|
-| `thor-01` | `100.76.228.16` | 6 Cores / 6 Threads | 62GiB | NVIDIA TITAN V (12 GB) |
-| `thor-02` | `100.106.57.105` | 6 Cores / 6 Threads | 62GiB | NVIDIA TITAN V (12 GB) |
-| `zagreus-01` | `100.111.234.100` | 8 Cores / 16 Threads  | 30 GiB | — |
-| `zagreus-02` | `100.124.193.87` | 8 Cores / 16 Threads  | 30 GiB | — |
-| `zagreus-03` | `100.92.15.99` | 8 Cores / 16 Threads  | 30 GiB | — |
-| `mithras-01` | `100.83.26.41` | 4 Cores / 4 Threads | 3 GiB  | — |
-| `mithras-02` | `100.74.208.127` | 4 Cores / 4 Threads | 7 GiB  | — |
+| `thor-02` | `100.106.57.105` | 6 Cores / 6 Threads | 62 GiB | NVIDIA TITAN V (12 GB) |
+| `zagreus-01` | `100.111.234.100` | 8 Cores / 16 Threads | 30 GiB | — |
+| `zagreus-02` | `100.124.193.87` | 8 Cores / 16 Threads | 30 GiB | — |
+| `zagreus-03` | `100.92.15.99` | 8 Cores / 16 Threads | 30 GiB | — |
+
+> [!NOTE]
+> **Decommissioned nodes:** `thor-01` (`100.76.228.16`) was originally the coordinator node but had to be dropped due to hardware problems ([faulty non-ECC RAM](Thor-01-Faulty-RAM)). `mithras-01` (`100.83.26.41`, 3 GiB RAM) and `mithras-02` (`100.74.208.127`, 7 GiB RAM) were dropped because they were too slow and memory-constrained, bottlenecking the rest of the cluster. See [4-Node Failover to `thor-02`](Thor-02-4-Node-Migration).
 
 ### 2.2 Per-node caps (the same for both frameworks)
 
-* **All 7 nodes are compute nodes in both frameworks.** `thor-01` hosts the Ray head / Spark master + driver **and** a Ray worker / Spark worker.
-* Every CPU cap is a multiple of `C_xgb = 3` (total **63 CPUs** across the cluster = 21 × 3-core Spark executors = 63 Ray CPUs) so Spark executors pack identically to Ray workers.
+* **All 4 active nodes are compute nodes in both frameworks.** `thor-02` hosts the Ray head / Spark master + driver **and** a Ray worker / Spark worker.
+* Total **51 CPUs** across the cluster (6 on `thor-02` + 3 × 15 on `zagreus-01..03`), with `C_xgb = min(C_node) = 6` threads per XGBoost worker (`4 × 6 = 24` training cores).
 * Locked per-node limits (`configs/cluster.yaml`, enforced by Docker `cpus` / `mem_limit` and framework flags):
 
 | Host | Tailscale IP | CPUs (`C_node`) | Container `mem_limit` | Ray memory (`--memory`) | Ray object store | Ray `/dev/shm` | Spark worker memory | GPUs |
 |---|---|---:|---|---|---|---|---|---:|
-| `thor-01` | `100.76.228.16` | 6 | `52g` | `38 GiB` | `12 GiB` | `14g` | `48g` | 1 |
 | `thor-02` | `100.106.57.105` | 6 | `56g` | `42 GiB` | `12 GiB` | `14g` | `52g` | 1 |
 | `zagreus-01` | `100.111.234.100` | 15 | `26g` | `19 GiB` | `6 GiB` | `7g` | `24g` | 0 |
 | `zagreus-02` | `100.124.193.87` | 15 | `26g` | `19 GiB` | `6 GiB` | `7g` | `24g` | 0 |
 | `zagreus-03` | `100.92.15.99` | 15 | `26g` | `19 GiB` | `6 GiB` | `7g` | `24g` | 0 |
-| `mithras-02` | `100.74.208.127` | 3 | `5500m` | `4.0 GiB` | `1.0 GiB` | `1536m` | `4g` | 0 |
-| `mithras-01` | `100.83.26.41` | 3 | `2560m` | `1.8 GiB` | `0.5 GiB` | `640m` | `1800m` | 0 |
-
-> [!IMPORTANT]
-> **`mithras-01` (3 GiB physical RAM) is the cluster memory bottleneck.** Size `ttbar_pu200` shards so 1/7 of the training split fits comfortably within ~1 GiB on `mithras-01` (and tune `train_executor_memory` if needed).
 
 | Setting | Ray (`ray start`) | Spark standalone worker |
 |---|---|---|
@@ -65,10 +59,10 @@ Reference docs: [CERN Dataset](CERN-Dataset) (schema), [SeaweedFS](SeaweedFS) (s
 
 ### 2.3 Distributed XGBoost layout (locked)
 
-* **CPU benchmark (primary):** `num_workers = 7`, **one XGBoost worker per node**, each with `C_xgb = min(C_node over all nodes)` threads. XGBoost is bulk-synchronous, so the slowest node sets the pace either way. Using the same uniform per-worker size makes both frameworks equivalent.
-  * Ray: `ScalingConfig(num_workers=7, resources_per_worker={"CPU": C_xgb}, placement_strategy="STRICT_SPREAD")`.
-  * Spark: one executor per node (`spark.executor.cores=C_xgb`, `spark.task.cpus=C_xgb` in the training session), `SparkXGBClassifier(num_workers=7)`.
-* **GPU benchmark (secondary, optional):** ETL still runs on all 7 nodes (CPU). Training/tuning uses `num_workers = 2` on `thor-01` + `thor-02`, `device="cuda"`, `tree_method="hist"`, in both frameworks.
+* **CPU benchmark (primary):** `num_workers = 4`, **one XGBoost worker per node**, each with `C_xgb = min(C_node over all nodes) = 6` threads. XGBoost is bulk-synchronous, so the slowest node sets the pace either way. Using the same uniform per-worker size makes both frameworks equivalent.
+  * Ray: `ScalingConfig(num_workers=4, resources_per_worker={"CPU": C_xgb}, placement_strategy="STRICT_SPREAD")`.
+  * Spark: one executor per node (`spark.executor.cores=C_xgb`, `spark.task.cpus=C_xgb` in the training session), `SparkXGBClassifier(num_workers=4)`.
+* **GPU benchmark (secondary, optional):** ETL still runs on all 4 nodes (CPU). Training/tuning uses `num_workers = 1` on `thor-02`, `device="cuda"`, `tree_method="hist"`, in both frameworks.
 * **Trials run one at a time** (`max_concurrent_trials = 1` / sequential `fitMultiple`). Each trial uses the full layout above. Spark barrier mode fails if a job asks for more slots than the cluster has, and concurrent trials would make the timing comparison unfair anyway.
 
 ---
@@ -173,7 +167,7 @@ Metrics are reported for `val` and `test`, for both the baseline and the tuned m
 
 ### 5.1 Resource monitor (framework-agnostic)
 
-Each framework's own metrics (Ray dashboard, Spark UI) measure different things in different ways, so neither is the source of truth. A single **monitor agent** (`src/cern_colliderml_bigdata/monitor/agent.py`) runs on **all 7 nodes** as its own compose profile (`monitor`, reusing the `colliderml-compute` image), **always on** and independent of Ray/Spark. Every compute container sets `cgroup_parent: benchmark.slice` so `/sys/fs/cgroup/benchmark.slice` captures framework-only CPU and RAM usage. It samples at **1 Hz**:
+Each framework's own metrics (Ray dashboard, Spark UI) measure different things in different ways, so neither is the source of truth. A single **monitor agent** (`src/cern_colliderml_bigdata/monitor/agent.py`) runs on **all 4 active nodes** as its own compose profile (`monitor`, reusing the `colliderml-compute` image), **always on** and independent of Ray/Spark. Every compute container sets `cgroup_parent: benchmark.slice` so `/sys/fs/cgroup/benchmark.slice` captures framework-only CPU and RAM usage. It samples at **1 Hz**:
 
 | Group | Fields | Source |
 |---|---|---|
@@ -186,7 +180,7 @@ Each framework's own metrics (Ray dashboard, Spark UI) measure different things 
 
 * Each row has the epoch timestamp `ts` and `host`. Rows are buffered locally and flushed every 30 s to `/data/telemetry/raw/<host>/<YYYY-MM-DD>.csv`, so the monitor adds almost no I/O to SeaweedFS.
 * The container-level cgroup counters attribute usage to the framework precisely. Host-level counters include SeaweedFS/Tailscale background load, which is why we take an idle baseline (§6).
-* **Clock sync:** stage markers come from the driver on `thor-01` and samples from each node. Preflight checks `timedatectl show -p NTPSynchronized` on every node.
+* **Clock sync:** stage markers come from the driver on `thor-02` and samples from each node. Preflight checks `timedatectl show -p NTPSynchronized` on every node.
 
 ### 5.2 Stage timing
 
@@ -194,7 +188,7 @@ Each framework's own metrics (Ray dashboard, Spark UI) measure different things 
 
 | Stage | Starts | Ends (must force execution) |
 |---|---|---|
-| `startup` | before `ray.init` / `SparkSession.builder` | all 7 nodes registered (`len(alive ray.nodes()) == 7` / 7 executors registered) |
+| `startup` | before `ray.init` / `SparkSession.builder` | all 4 nodes registered (`len(alive ray.nodes()) == 4` / 4 executors registered) |
 | `etl` | read Parquet | processed splits **written** to `/data/processed/...` |
 | `stats` | — | class/split counts from the written splits (timed but **excluded** from ETL time) |
 | `train_baseline` | read processed splits | baseline model fitted + saved |
@@ -219,7 +213,7 @@ Written to `/data/results/<framework>/<run_id>/report.json` and validated agains
   "run_id": "", "repetition": 1, "git_commit": "", "config_file": "", "config_sha256": "",
   "variant": "cpu | gpu",
   "dataset": {"name": "ttbar_pu0", "input_dir": "", "n_files": {"tracks": 0, "particles": 0}, "bytes": 0, "events": 0},
-  "cluster": {"nodes": [{"host": "", "cpus": 0, "memory_gb": 0, "gpus": 0}], "xgb_num_workers": 7, "xgb_cpus_per_worker": 0},
+  "cluster": {"nodes": [{"host": "", "cpus": 0, "memory_gb": 0, "gpus": 0}], "xgb_num_workers": 4, "xgb_cpus_per_worker": 0},
   "data_stats": {"rows": {"train": 0, "val": 0, "test": 0}, "class_counts": {"train": [0,0,0,0,0,0,0,0], "val": [], "test": []}},
   "stages": [{"name": "etl", "start_ts": 0.0, "end_ts": 0.0, "wall_sec": 0.0}],
   "throughput": {"etl_rows_per_sec": 0.0, "train_rows_per_sec": 0.0, "inference_rows_per_sec": 0.0},
@@ -239,22 +233,22 @@ Written to `/data/results/<framework>/<run_id>/report.json` and validated agains
 
 ## 6. Run Protocol (mutual exclusion & fairness)
 
-All runs are launched from **`thor-01`** with `python scripts/run_benchmark.py --framework {ray|spark} --config configs/<x>.yaml --repetition N`:
+All runs are launched from **`thor-02`** with `python scripts/run_benchmark.py --framework {ray|spark} --config configs/<x>.yaml --repetition N`:
 
-1. **Lock:** `fcntl.flock` on `/var/lock/colliderml-benchmark.lock` (only `thor-01` launches runs, so a local lock is reliable; don't rely on `O_EXCL` over FUSE).
+1. **Lock:** `fcntl.flock` on `/var/lock/colliderml-benchmark.lock` (only `thor-02` launches runs, so a local lock is reliable; don't rely on `O_EXCL` over FUSE).
 2. **Preflight (`scripts/cluster.py check`, abort on failure):**
-   * The **other** framework is fully down on all 7 nodes: no `ray-head`/`ray-worker` or `spark-master`/`spark-worker` container, nothing listening on 6379/8265 (Ray) or 7077/8090 (Spark). An idle Ray cluster still holds its object-store memory, so it has to be stopped, not just left idle.
+   * The **other** framework is fully down on all 4 nodes: no `ray-head`/`ray-worker` or `spark-master`/`spark-worker` container, nothing listening on 6379/8265 (Ray) or 7077/8090 (Spark). An idle Ray cluster still holds its object-store memory, so it has to be stopped, not just left idle.
    * `/mnt/shared` is a SeaweedFS FUSE mount on every node (`mount | grep /mnt/shared`).
    * The input exists and its fingerprint is recorded. No network fetch.
-   * NTP is synced (`timedatectl show -p NTPSynchronized --value == yes`). For `--variant gpu`, `nvidia-smi -L` works on `thor-01` and `thor-02`.
-   * `colliderml-monitor` is running on all 7 nodes.
+   * NTP is synced (`timedatectl show -p NTPSynchronized --value == yes`). For `--variant gpu`, `nvidia-smi -L` works on `thor-02`.
+   * `colliderml-monitor` is running on all 4 nodes.
 3. Start the framework cluster (`scripts/cluster.py up {ray|spark}`) with the §2.2 caps (`RAY_AUTH_MODE=disabled` is set on Ray containers).
 4. Drop page caches on all nodes (`scripts/cluster.py drop-caches`: `sync; echo 3 > /proc/sys/vm/drop_caches`) so every run starts **cold**, then record a **60 s idle baseline**.
-5. Run the pipeline driver via `docker exec` on `thor-01` (`ray-head` or `spark-worker`).
+5. Run the pipeline driver via `docker exec` on `thor-02` (`ray-head` or `spark-worker`).
 6. Wait 30 s, then **stop the framework cluster on all nodes** (`scripts/cluster.py down {ray|spark}`).
 7. Write `protocol.json`, release the lock, and run `python -m cern_colliderml_bigdata.monitor.summarize`.
 
-#### Cluster Runbook (from `thor-01`)
+#### Cluster Runbook (from `thor-02`)
 ```bash
 python scripts/cluster.py sync
 python scripts/cluster.py build
@@ -313,7 +307,7 @@ The **expected output** is a hard-coded table (checked by hand once), not recomp
 ### 7.3 Integration / parity tests
 * `test_cross_framework_parity.py`: run both ETLs on the pu0 sample and check that **per-split row counts and per-class counts are identical**, the sorted feature values match within 1e-6, and the event_id sets per split are identical.
 * `test_polars_oracle.py`: both ETL outputs match a Polars reference implementation (built from `notebooks/test_etl.py` plus the §3.2 guards).
-* `cluster`: `startup` sees 7 nodes / 7 executors; a tiny end-to-end run writes a valid report.
+* `cluster`: `startup` sees 4 nodes / 4 executors; a tiny end-to-end run writes a valid report.
 
 ---
 
@@ -321,14 +315,14 @@ The **expected output** is a hard-coded table (checked by hand once), not recomp
 
 ```text
 configs/
-├── cluster.yaml                 # 7-node hardware & identical framework caps
+├── cluster.yaml                 # 4-node hardware & identical framework caps
 ├── dev_pu0.yaml                 # unified config read by BOTH frameworks (cluster pu0)
 ├── benchmark_pu200.yaml         # unified config for full pu200 benchmark
 └── local_smoke.yaml             # local single-machine smoke config
 docker/
 ├── Dockerfile.compute           # unified image: Python 3.13, OpenJDK 21, pyspark, ray, xgboost
 ├── docker-compose.yml           # profiles: storage-*, monitor, ray-head/worker, spark-master/worker
-└── docker-compose.gpu.yml       # NVIDIA GPU device reservations for thor-01 and thor-02
+└── docker-compose.gpu.yml       # NVIDIA GPU device reservations for thor-02
 scripts/
 ├── cluster.py                   # SSH + Docker Compose sync, build, up, down, check, drop-caches
 ├── run_benchmark.py             # §6 protocol runner (lock, preflight, idle baseline, teardown)

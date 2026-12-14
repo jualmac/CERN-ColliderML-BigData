@@ -1,6 +1,6 @@
 # Ray
 
-**Ray** (`2.60.1`) is a general-purpose distributed Python runtime built around stateless tasks, stateful actors, and a distributed shared-memory object store (Plasma). In this benchmark, Ray is evaluated against [Apache Spark](Spark) on the 7-node UFRGS cluster.
+**Ray** (`2.60.1`) is a general-purpose distributed Python runtime built around stateless tasks, stateful actors, and a distributed shared-memory object store (Plasma). In this benchmark, Ray is evaluated against [Apache Spark](Spark) on the 4-node UFRGS cluster.
 
 ## Why Ray
 
@@ -19,20 +19,20 @@
 
 ## Cluster Deployment
 
-Ray runs in Docker (`--net=host`, `cgroup_parent: benchmark.slice`) using the `ray-head` and `ray-worker` profiles in [`docker/docker-compose.yml`](https://github.com/jualmac/CERN-ColliderML-BigData/blob/main/docker/docker-compose.yml). `thor-01` hosts the Ray head and a worker; `thor-02`, `zagreus-01..03`, and `mithras-01..02` run workers.
+Ray runs in Docker (`--net=host`, `cgroup_parent: benchmark.slice`) using the `ray-head` and `ray-worker` profiles in [`docker/docker-compose.yml`](https://github.com/jualmac/CERN-ColliderML-BigData/blob/main/docker/docker-compose.yml). `thor-02` hosts the Ray head and a worker; `zagreus-01..03` run workers.
 
 ```bash
-# thor-01 (head; also runs tasks)
-ray start --head --node-ip-address=100.76.228.16 --port=6379 \
-  --dashboard-host=100.76.228.16 --dashboard-port=8265 \
+# thor-02 (head; also runs tasks; --num-gpus=1 for GPU runs)
+ray start --head --node-ip-address=100.106.57.105 --port=6379 \
+  --dashboard-host=100.106.57.105 --dashboard-port=8265 \
   --node-manager-port=6380 --object-manager-port=6381 \
   --min-worker-port=20000 --max-worker-port=29999 \
   --num-cpus=$NODE_CPUS --num-gpus=$NODE_GPUS \
   --memory=$RAY_MEMORY_BYTES --object-store-memory=$RAY_OBJECT_STORE_BYTES \
   --temp-dir=/scratch/ray --block
 
-# Worker nodes (NODE_IP = node Tailscale IP; --num-gpus=1 on thor-02 for GPU runs)
-ray start --address=100.76.228.16:6379 --node-ip-address=$NODE_IP \
+# Worker nodes (zagreus-01..03; NODE_IP = node Tailscale IP)
+ray start --address=100.106.57.105:6379 --node-ip-address=$NODE_IP \
   --node-manager-port=6380 --object-manager-port=6381 \
   --min-worker-port=20000 --max-worker-port=29999 \
   --num-cpus=$NODE_CPUS --num-gpus=$NODE_GPUS \
@@ -48,8 +48,8 @@ ray start --address=100.76.228.16:6379 --node-ip-address=$NODE_IP \
 
 | Port | Service | Notes |
 |---|---|---|
-| `6379` | GCS server | Head node (`100.76.228.16`) |
-| `8265` | Ray Dashboard | `http://100.76.228.16:8265` |
+| `6379` | GCS server | Head node (`100.106.57.105`) |
+| `8265` | Ray Dashboard | `http://100.106.57.105:8265` |
 | `6380` / `6381` | Node Manager / Object Manager | Fixed across all nodes |
 | `20000–29999` | Ray worker ports | Pinned to avoid [SeaweedFS](SeaweedFS) gRPC ports (`18080`, `18888`, `19333`) |
 
