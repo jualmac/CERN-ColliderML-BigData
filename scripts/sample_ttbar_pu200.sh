@@ -19,4 +19,4 @@ colliderml download \
   --pileup pu200 \
   --objects tracks,particles \
   --max-events 100000 \
-  --out /mnt/shared/colliderml_full
+  --out /mnt/shared/colliderml_pu200

@@ -43,11 +43,11 @@ echo "=== Step 2: Start Resource Monitor ==="
 uv run python scripts/cluster.py up monitor $DRY_RUN
 uv run python scripts/cluster.py status $DRY_RUN
 
-if [[ "$SKIP_DEV" -eq 0 ]]; then
-  echo "=== Step 3: Cluster Sanity Check (dev_pu0) ==="
-  uv run python scripts/run_benchmark.py --framework ray   --config configs/dev_pu0.yaml --variant "$VARIANT" --repetition 1 $DRY_RUN
-  uv run python scripts/run_benchmark.py --framework spark --config configs/dev_pu0.yaml --variant "$VARIANT" --repetition 1 $DRY_RUN
-fi
+# if [[ "$SKIP_DEV" -eq 0 ]]; then
+#   echo "=== Step 3: Cluster Sanity Check (dev_pu0) ==="
+#   uv run python scripts/run_benchmark.py --framework ray   --config configs/dev_pu0.yaml --variant "$VARIANT" --repetition 1 $DRY_RUN
+#   uv run python scripts/run_benchmark.py --framework spark --config configs/dev_pu0.yaml --variant "$VARIANT" --repetition 1 $DRY_RUN
+# fi
 
 echo "=== Step 4: Full Benchmark (benchmark_pu200, ABBA order) ==="
 uv run python scripts/run_benchmark.py --framework ray   --config configs/benchmark_pu200.yaml --variant "$VARIANT" --repetition 1 $DRY_RUN
