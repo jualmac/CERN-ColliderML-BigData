@@ -1,22 +1,23 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Start SeaweedFS services across all 7 UFRGS cluster nodes over SSH.
-#   - thor-01: seaweedfs-server + seaweedfs-mount
+# Start SeaweedFS services across active UFRGS cluster nodes over SSH.
+#   - thor-02: seaweedfs-server + seaweedfs-mount
 #   - workers: seaweedfs-volume + seaweedfs-mount
+#   (thor-01 disabled due to faulty RAM)
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DOCKER_DIR="$(cd "${SCRIPT_DIR}/../docker" && pwd)"
 REMOTE_DIR="${REMOTE_DIR:-~/seaweedfs-docker}"
 
-MASTER_HOST="thor-01"
-MASTER_IP="100.76.228.16"
+MASTER_HOST="thor-02"
+MASTER_IP="100.106.57.105"
 
 # Worker nodes: "ssh_host:tailscale_ip"
 WORKERS=(
-  "thor-02:100.106.57.105"
-  "mithras-01:100.83.26.41"
-  "mithras-02:100.74.208.127"
+  # "thor-01:100.76.228.16"
+  # "mithras-01:100.83.26.41"
+  # "mithras-02:100.74.208.127"
   "zagreus-01:100.111.234.100"
   "zagreus-02:100.124.193.87"
   "zagreus-03:100.92.15.99"

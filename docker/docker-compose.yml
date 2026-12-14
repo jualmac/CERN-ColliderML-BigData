@@ -14,8 +14,8 @@ services:
     command:
       - server
       - -dir=/data
-      - -ip=${MASTER_IP:-100.76.228.16}
-      - -ip.bind=${MASTER_IP:-100.76.228.16}
+      - -ip=${MASTER_IP:-100.106.57.105}
+      - -ip.bind=${MASTER_IP:-100.106.57.105}
       - -filer=true
       - -volume.max=0
 
@@ -37,7 +37,7 @@ services:
       - -ip=${NODE_IP:?NODE_IP must be set to this node Tailscale IP}
       - -ip.bind=${NODE_IP:?NODE_IP must be set to this node Tailscale IP}
       - -port=8080
-      - -mserver=${MASTER_IP:-100.76.228.16}:9333
+      - -mserver=${MASTER_IP:-100.106.57.105}:9333
       - -max=0
 
   seaweedfs-mount:
@@ -68,7 +68,7 @@ services:
           propagation: rshared
     command:
       - mount
-      - -filer=${MASTER_IP:-100.76.228.16}:8888
+      - -filer=${MASTER_IP:-100.106.57.105}:8888
       - -dir=/mnt/shared
       - -allowOthers=true
 
@@ -125,9 +125,9 @@ services:
       - ray
       - start
       - --head
-      - --node-ip-address=${NODE_IP:-100.76.228.16}
+      - --node-ip-address=${NODE_IP:-100.106.57.105}
       - --port=6379
-      - --dashboard-host=${NODE_IP:-100.76.228.16}
+      - --dashboard-host=${NODE_IP:-100.106.57.105}
       - --dashboard-port=8265
       - --node-manager-port=6380
       - --object-manager-port=6381
@@ -163,8 +163,8 @@ services:
     command:
       - ray
       - start
-      - --address=${MASTER_IP:-100.76.228.16}:6379
-      - --node-ip-address=${NODE_IP:-100.76.228.16}
+      - --address=${MASTER_IP:-100.106.57.105}:6379
+      - --node-ip-address=${NODE_IP:-100.106.57.105}
       - --node-manager-port=6380
       - --object-manager-port=6381
       - --min-worker-port=20000
@@ -189,7 +189,7 @@ services:
     profiles:
       - spark-master
     environment:
-      - SPARK_LOCAL_IP=${MASTER_IP:-100.76.228.16}
+      - SPARK_LOCAL_IP=${MASTER_IP:-100.106.57.105}
       - SPARK_DAEMON_MEMORY=512m
       - DATA_DIR=/data
     volumes:
@@ -200,7 +200,7 @@ services:
       - spark-class
       - org.apache.spark.deploy.master.Master
       - --host
-      - ${MASTER_IP:-100.76.228.16}
+      - ${MASTER_IP:-100.106.57.105}
       - --port
       - "7077"
       - --webui-port
@@ -219,7 +219,7 @@ services:
     profiles:
       - spark-worker
     environment:
-      - SPARK_LOCAL_IP=${NODE_IP:-100.76.228.16}
+      - SPARK_LOCAL_IP=${NODE_IP:-100.106.57.105}
       - SPARK_DAEMON_MEMORY=256m
       - DATA_DIR=/data
     volumes:
@@ -229,9 +229,9 @@ services:
     command:
       - spark-class
       - org.apache.spark.deploy.worker.Worker
-      - spark://${MASTER_IP:-100.76.228.16}:7077
+      - spark://${MASTER_IP:-100.106.57.105}:7077
       - --host
-      - ${NODE_IP:-100.76.228.16}
+      - ${NODE_IP:-100.106.57.105}
       - --cores
       - "${NODE_CPUS:-3}"
       - --memory

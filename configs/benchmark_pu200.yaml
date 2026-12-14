@@ -11,7 +11,7 @@ paths:
   telemetry_root: /data/telemetry
 
 cluster_file: configs/cluster.yaml
-expected_nodes: 5
+expected_nodes: 4
 local: false
 
 etl:
@@ -19,7 +19,7 @@ etl:
   collect_stats: false
 
 xgb:
-  num_workers: 5
+  num_workers: 4
   cpus_per_worker: 6
   num_boost_round: 150
   early_stopping_rounds: 15
@@ -31,12 +31,12 @@ xgb:
 ray:
   address: auto
   placement_strategy: STRICT_SPREAD
-  inference_actors: 5
+  inference_actors: 4
   join_partitions: null
 
 spark:
-  master: spark://100.76.228.16:7077
-  driver_host: 100.76.228.16
+  master: spark://100.106.57.105:7077
+  driver_host: 100.106.57.105
   driver_port: 7078
   blockmanager_port: 7079
   driver_memory: 4g

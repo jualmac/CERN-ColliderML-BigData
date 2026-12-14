@@ -1,16 +1,16 @@
 # Defines the machines in the Cluster;
-head: thor-01
-master_ip: 100.76.228.16
+head: thor-02
+master_ip: 100.106.57.105
 nodes:
-  - host: thor-01
-    ip: 100.76.228.16
-    cpus: 6
-    mem_limit: "52g"
-    ray_memory_gb: 38
-    ray_object_store_gb: 12
-    ray_shm_size: "14g"
-    spark_worker_memory: "48g"
-    gpus: 1
+  # - host: thor-01
+  #   ip: 100.76.228.16
+  #   cpus: 6
+  #   mem_limit: "52g"
+  #   ray_memory_gb: 38
+  #   ray_object_store_gb: 12
+  #   ray_shm_size: "14g"
+  #   spark_worker_memory: "48g"
+  #   gpus: 1
   - host: thor-02
     ip: 100.106.57.105
     cpus: 6

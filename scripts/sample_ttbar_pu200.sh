@@ -18,5 +18,5 @@ colliderml download \
   --channels ttbar \
   --pileup pu200 \
   --objects tracks,particles \
-  --max-events 100000 \
+  --max-events 10000 \
   --out /mnt/shared/colliderml_pu200

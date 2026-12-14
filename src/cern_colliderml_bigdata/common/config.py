@@ -97,8 +97,8 @@ class RayConfig:
 
 @dataclass(frozen=True)
 class SparkConfig:
-    master: str = "spark://100.76.228.16:7077"
-    driver_host: str = "100.76.228.16"
+    master: str = "spark://100.106.57.105:7077"
+    driver_host: str = "100.106.57.105"
     driver_port: int = 7078
     blockmanager_port: int = 7079
     driver_memory: str = "4g"
@@ -170,7 +170,16 @@ def load_config(
     ray_cfg = RayConfig(**ray_raw)
 
     if variant == "gpu":
-        gpu_workers = 1 if is_local else 2
+        if is_local:
+            gpu_workers = 1
+        else:
+            cluster_path = Path(str(raw.get("cluster_file", "configs/cluster.yaml")))
+            if not cluster_path.is_absolute() and not cluster_path.exists():
+                cluster_path = cfg_path.resolve().parent.parent / cluster_path
+            if cluster_path.exists():
+                gpu_workers = max(1, sum(n.gpus for n in load_cluster_config(cluster_path).nodes))
+            else:
+                gpu_workers = 2
         xgb_cfg = XGBConfig(
             num_workers=gpu_workers,
             cpus_per_worker=xgb_cfg.cpus_per_worker,

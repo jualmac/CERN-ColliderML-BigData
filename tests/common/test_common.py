@@ -161,8 +161,8 @@ def test_paths_discovery_and_fingerprint(synthetic_dataset, tmp_path: Path) -> N
 
 def test_cluster_config_multiples_of_three() -> None:
     cluster = load_cluster_config(REPO_ROOT / "configs" / "cluster.yaml")
-    assert len(cluster.nodes) == 7
-    assert cluster.total_cpus == 63
+    assert len(cluster.nodes) == 4
+    assert cluster.total_cpus == 51
     assert all(n.cpus % 3 == 0 for n in cluster.nodes)
 
 
