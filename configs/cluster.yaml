@@ -46,21 +46,21 @@ nodes:
     ray_shm_size: "7g"
     spark_worker_memory: "24g"
     gpus: 0
-  - host: mithras-02
-    ip: 100.74.208.127
-    cpus: 3
-    mem_limit: "5500m"
-    ray_memory_gb: 4.0
-    ray_object_store_gb: 1.0
-    ray_shm_size: "1536m"
-    spark_worker_memory: "4g"
-    gpus: 0
-  - host: mithras-01
-    ip: 100.83.26.41
-    cpus: 3
-    mem_limit: "2560m"
-    ray_memory_gb: 1.8
-    ray_object_store_gb: 0.5
-    ray_shm_size: "640m"
-    spark_worker_memory: "1800m"
-    gpus: 0
+  # - host: mithras-02
+  #   ip: 100.74.208.127
+  #   cpus: 3
+  #   mem_limit: "5500m"
+  #   ray_memory_gb: 4.0
+  #   ray_object_store_gb: 1.0
+  #   ray_shm_size: "1536m"
+  #   spark_worker_memory: "4g"
+  #   gpus: 0
+  # - host: mithras-01
+  #   ip: 100.83.26.41
+  #   cpus: 3
+  #   mem_limit: "2560m"
+  #   ray_memory_gb: 1.8
+  #   ray_object_store_gb: 0.5
+  #   ray_shm_size: "640m"
+  #   spark_worker_memory: "1800m"
+  #   gpus: 0
