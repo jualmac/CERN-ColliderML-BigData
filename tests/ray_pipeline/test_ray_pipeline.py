@@ -29,6 +29,7 @@ from cern_colliderml_bigdata.common.paths import discover_inputs, split_dir
 from cern_colliderml_bigdata.ray_pipeline.etl import (
     compute_stats,
     engineer_features_batch,
+    explode_and_filter_particles_batch,
     explode_particles_batch,
     explode_tracks_batch,
     run_etl,
@@ -107,6 +108,18 @@ def test_explode_alignment_raises_on_mismatch() -> None:
     )
     exp_p = explode_particles_batch(good_particles)
     assert exp_p.num_rows == 2
+
+    mixed_particles = pa.table(
+        {
+            "event_id": pa.array([1], type=pa.uint32()),
+            "particle_id": pa.array([[10, 11, 12]], type=pa.list_(pa.uint64())),
+            "pdg_id": pa.array([[211, 22, -2212]], type=pa.list_(pa.int64())),
+        }
+    )
+    filt_p = explode_and_filter_particles_batch(mixed_particles)
+    assert filt_p.num_rows == 2
+    assert filt_p.schema.field("pdg_id").type == pa.int16()
+    assert filt_p["pdg_id"].to_pylist() == [211, -2212]
 
 
 def test_ray_etl_matches_expected_and_schema(

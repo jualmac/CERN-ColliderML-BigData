@@ -135,6 +135,30 @@ def explode_particles_batch(table: pa.Table) -> pa.Table:
     )
 
 
+def explode_and_filter_particles_batch(table: pa.Table) -> pa.Table:
+    """Flatten particles and push down top-8 PDG filtering before the shuffle join."""
+    exploded = explode_particles_batch(table)
+    if exploded.num_rows == 0:
+        return pa.table(
+            {
+                "event_id": pa.array([], type=pa.uint32()),
+                "particle_id": pa.array([], type=pa.uint64()),
+                "pdg_id": pa.array([], type=pa.int16()),
+            }
+        )
+
+    pdg_col = exploded["pdg_id"]
+    pdg_set = pc.cast(pa.array(_PDG_KEYS, type=pa.int64()), pdg_col.type)
+    filtered = exploded.filter(pc.is_in(pdg_col, value_set=pdg_set))
+    return pa.table(
+        {
+            "event_id": filtered["event_id"],
+            "particle_id": filtered["particle_id"],
+            "pdg_id": pc.cast(filtered["pdg_id"], pa.int16()),
+        }
+    )
+
+
 def engineer_features_batch(table: pa.Table) -> pa.Table:
     """Apply numerical guards, compute derived features in float64 -> float32, map label, split."""
     if table.num_rows == 0:
@@ -237,18 +261,40 @@ def run_etl(
 ) -> dict[str, Any]:
     """Execute distributed Ray Data ETL and write Hive-partitioned splits to `out_dir`."""
     num_parts = _target_partitions(cfg)
+    read_concurrency = max(2, effective_total_cpus(cfg))
     tracks_paths = [str(p) for p in input_files["tracks"]]
     particles_paths = [str(p) for p in input_files["particles"]]
 
+    # Push down top-8 PDG filtering before the shuffle join (matching Spark Catalyst)
+    # unless raw pre-filter debug counts were explicitly requested.
+    particle_fn = (
+        explode_particles_batch
+        if cfg.etl.collect_stats
+        else explode_and_filter_particles_batch
+    )
+
+    # Bound concurrent Parquet read/explode tasks to cluster CPU capacity so Ray Data
+    # does not queue 1,000+ simultaneous tasks and storm the shared filesystem on PU200.
+    tracks_concurrency = read_concurrency if len(tracks_paths) > read_concurrency else None
+    particles_concurrency = read_concurrency if len(particles_paths) > read_concurrency else None
+
     tracks_ds = (
-        ray.data.read_parquet(tracks_paths)
+        ray.data.read_parquet(tracks_paths, concurrency=tracks_concurrency)
         .select_columns(TRACK_INPUT_COLS)
-        .map_batches(explode_tracks_batch, batch_format="pyarrow")
+        .map_batches(
+            explode_tracks_batch,
+            batch_format="pyarrow",
+            concurrency=tracks_concurrency,
+        )
     )
     particles_ds = (
-        ray.data.read_parquet(particles_paths)
+        ray.data.read_parquet(particles_paths, concurrency=particles_concurrency)
         .select_columns(PARTICLE_INPUT_COLS)
-        .map_batches(explode_particles_batch, batch_format="pyarrow")
+        .map_batches(
+            particle_fn,
+            batch_format="pyarrow",
+            concurrency=particles_concurrency,
+        )
     )
 
     debug_counts: dict[str, int] = {}
@@ -273,9 +319,10 @@ def run_etl(
         joined_ds = joined_ds.materialize()
         debug_counts["matched_tracks"] = joined_ds.count()
 
+    # JoinShuffleReduce already produces `num_parts` hash partitions; avoid a redundant AllToAll repartition.
     processed_ds = joined_ds.map_batches(
         engineer_features_batch, batch_format="pyarrow"
-    ).repartition(num_parts)
+    )
 
     shutil.rmtree(out_dir, ignore_errors=True)
     out_dir.mkdir(parents=True, exist_ok=True)
