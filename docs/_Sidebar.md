@@ -3,6 +3,7 @@
 * [SeaweedFS](SeaweedFS)
 * [Cluster Orchestration](Cluster-Orchestration)
 * [thor-01 Faulty RAM](Thor-01-Faulty-RAM)
+* [4-Node Failover to thor-02](Thor-02-4-Node-Migration)
 
 **Data**
 * [CERN Dataset](CERN-Dataset)

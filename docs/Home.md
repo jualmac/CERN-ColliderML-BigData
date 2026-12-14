@@ -11,6 +11,7 @@ Distributed Machine Learning benchmark comparing **Ray** and **Apache Spark** on
 | [SeaweedFS](SeaweedFS) | Distributed POSIX storage (`/mnt/shared`, ~3.26 TiB) across all 7 nodes via Docker + FUSE |
 | [Cluster Orchestration](Cluster-Orchestration) | SSH + Docker Compose orchestration (`scripts/cluster.py`), design trade-offs vs. Ansible/Swarm/k3s, and command reference |
 | [`thor-01` Faulty RAM](Thor-01-Faulty-RAM) | Hardware RAM failure diagnosis (`offset % 64 == 61` bit flips on `thor-01`), forensic evidence, and remediation plan |
+| [4-Node Failover to `thor-02`](Thor-02-4-Node-Migration) | Step-by-step runbook migrating SeaweedFS and Ray/Spark onto `thor-02` + `zagreus-01..03` |
 
 ### Data
 | Page | Description |
