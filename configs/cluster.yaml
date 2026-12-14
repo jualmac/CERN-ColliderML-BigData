@@ -1,3 +1,4 @@
+# Defines the machines in the Cluster;
 head: thor-01
 master_ip: 100.76.228.16
 nodes:

@@ -23,6 +23,7 @@ dependencies = [
     "pyspark==4.3.0",
     "pyyaml>=6.0.4",
     "ray[data,train,tune]==2.60.1",
+    "scikit-learn>=1.9.1",
     "xgboost>=3.0",
 ]
 
@@ -37,7 +38,6 @@ build-backend = "uv_build"
 dev = [
     "jdk4py>=21,<22",
     "pytest>=9.2.0",
-    "scikit-learn>=1.9.1",
 ]
 
 [tool.pytest.ini_options]

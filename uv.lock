@@ -223,6 +223,7 @@ dependencies = [
     { name = "pyspark" },
     { name = "pyyaml" },
     { name = "ray", extra = ["data", "train", "tune"] },
+    { name = "scikit-learn" },
     { name = "xgboost" },
 ]
 
@@ -230,7 +231,6 @@ dependencies = [
 dev = [
     { name = "jdk4py" },
     { name = "pytest" },
-    { name = "scikit-learn" },
 ]
 
 [package.metadata]
@@ -250,6 +250,7 @@ requires-dist = [
     { name = "pyspark", specifier = "==4.3.0" },
     { name = "pyyaml", specifier = ">=6.0.4" },
     { name = "ray", extras = ["data", "train", "tune"], specifier = "==2.60.1" },
+    { name = "scikit-learn", specifier = ">=1.9.1" },
     { name = "xgboost", specifier = ">=3.0" },
 ]
 
@@ -257,7 +258,6 @@ requires-dist = [
 dev = [
     { name = "jdk4py", specifier = ">=21,<22" },
     { name = "pytest", specifier = ">=9.2.0" },
-    { name = "scikit-learn", specifier = ">=1.9.1" },
 ]
 
 [[package]]
