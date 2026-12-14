@@ -129,6 +129,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"[DRY-RUN] {' '.join(shlex.quote(c) for c in summarize_cmd)}")
             return 0
 
+        res_path.mkdir(parents=True, exist_ok=True)
         try:
             idle_start = time.time()
             time.sleep(args.idle_sec)
@@ -142,7 +143,6 @@ def main(argv: list[str] | None = None) -> int:
         finally:
             _cluster_cli(["down", args.framework], dry_run=False, check=False)
 
-        res_path.mkdir(parents=True, exist_ok=True)
         protocol_data: dict[str, Any] = {
             "run_id": run_id,
             "framework": args.framework,

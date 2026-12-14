@@ -63,8 +63,8 @@ All nodes are configured with BIOS AC Power Loss recovery and isolated from the 
 | **`zagreus-01`** | `100.111.234.100` | 8C/16T · 30 GiB | Worker | ~204 GiB (204 vols) |
 | **`zagreus-02`** | `100.124.193.87` | 8C/16T · 30 GiB | Worker | ~204 GiB (204 vols) |
 | **`zagreus-03`** | `100.92.15.99` | 8C/16T · 30 GiB | Worker | ~204 GiB (204 vols) |
-| **`mithras-02`** | `100.74.208.127` | 4C/4T · 7 GiB | Worker | ~849 GiB (849 vols) |
 | **`mithras-01`** | `100.83.26.41` | 4C/4T · 3 GiB | Worker | ~267 GiB (267 vols) |
+| **`mithras-02`** | `100.74.208.127` | 4C/4T · 7 GiB | Worker | ~849 GiB (849 vols) |
 | **Total** | **7 Nodes** | **63 capped CPUs · 2× TITAN V** | **1 Coordinator + 6 Workers** | **~3.26 TiB (3,342 vols)** |
 
 ---
