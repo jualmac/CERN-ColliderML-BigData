@@ -41,7 +41,7 @@ spark:
   blockmanager_port: 7079
   driver_memory: 4g
   executor_cores: 6
-  etl_executor_memory: 8g
+  etl_executor_memory: 11g
   train_executor_memory: 6g
   shuffle_partitions: 256
   local_dir: /scratch/spark

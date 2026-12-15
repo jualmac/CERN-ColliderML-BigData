@@ -126,8 +126,11 @@ def build_session(
         )
         Path(cfg.spark.event_log_dir).mkdir(parents=True, exist_ok=True)
         if kind == "etl":
-            builder = builder.config("spark.task.cpus", "1").config(
-                "spark.executor.memory", cfg.spark.etl_executor_memory
+            builder = (
+                builder.config("spark.task.cpus", "1")
+                .config("spark.executor.memory", cfg.spark.etl_executor_memory)
+                .config("spark.sql.files.maxPartitionBytes", "64m")
+                .config("spark.sql.parquet.columnarReaderBatchSize", "512")
             )
         else:
             cores_max = int(cfg.xgb.num_workers) * int(cfg.spark.executor_cores)

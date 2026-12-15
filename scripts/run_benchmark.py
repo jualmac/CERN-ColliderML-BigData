@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import fcntl
 import json
+import os
 import shlex
 import subprocess
 import sys
@@ -20,6 +21,17 @@ from cern_colliderml_bigdata.common.report import make_run_id
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS_DIR = Path(__file__).resolve().parent
+DEFAULT_HOST_DATA_DIR = Path(os.environ.get("HOST_DATA_DIR", "/mnt/shared"))
+
+
+def _to_host_path(path: str | Path, host_data_dir: Path) -> Path:
+    """Map container `/data/...` paths to the host shared mount."""
+    p = Path(path)
+    try:
+        rel = p.relative_to("/data")
+    except ValueError:
+        return p
+    return host_data_dir / rel
 
 
 @contextmanager
@@ -64,6 +76,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--variant", choices=["cpu", "gpu"], default="cpu")
     parser.add_argument("--idle-sec", type=int, default=60)
     parser.add_argument("--cooldown-sec", type=int, default=30)
+    parser.add_argument(
+        "--host-data-dir",
+        type=Path,
+        default=DEFAULT_HOST_DATA_DIR,
+        help="Host mount corresponding to container /data (default: $HOST_DATA_DIR or /mnt/shared).",
+    )
     parser.add_argument("--dry-run", action="store_true")
     return parser.parse_args(argv)
 
@@ -74,7 +92,8 @@ def main(argv: list[str] | None = None) -> int:
     cluster = load_cluster_config(cfg.cluster_file)
     run_id = make_run_id(args.framework, cfg.dataset.name, args.variant, args.repetition)
 
-    res_path = results_dir(cfg, args.framework, run_id)
+    res_path = _to_host_path(results_dir(cfg, args.framework, run_id), args.host_data_dir)
+    telemetry_root = _to_host_path(cfg.paths.telemetry_root, args.host_data_dir)
     driver_container = "ray-head" if args.framework == "ray" else "spark-worker"
     module = (
         "cern_colliderml_bigdata.ray_pipeline.main"
@@ -105,7 +124,7 @@ def main(argv: list[str] | None = None) -> int:
         "cern_colliderml_bigdata.monitor.summarize",
         str(res_path / "report.json"),
         "--telemetry-root",
-        cfg.paths.telemetry_root,
+        str(telemetry_root),
         "--protocol",
         str(res_path / "protocol.json"),
     ]
@@ -129,8 +148,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"[DRY-RUN] {' '.join(shlex.quote(c) for c in summarize_cmd)}")
             return 0
 
-        res_path.mkdir(parents=True, exist_ok=True)
         try:
+            res_path.mkdir(parents=True, exist_ok=True)
             idle_start = time.time()
             time.sleep(args.idle_sec)
             idle_end = time.time()
