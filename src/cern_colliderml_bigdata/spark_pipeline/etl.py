@@ -29,37 +29,47 @@ from cern_colliderml_bigdata.common.paths import split_dir
 
 def transform_tables(tracks_df: DataFrame, particles_df: DataFrame) -> DataFrame:
     """Explode, join, clean, engineer 9 float32 features, map label, and assign split."""
+    pdg_keys = list(PDG_TO_LABEL.keys())
+
+    # Stream-explode tracks via posexplode instead of arrays_zip to avoid
+    # materializing large per-event struct arrays (including nested hit_ids) on heap.
+    t_idx = F.col("_tpos") + F.lit(1)
     tracks_exp = tracks_df.select(
         F.col(EVENT_COL),
-        F.explode(
-            F.arrays_zip(
-                "majority_particle_id",
-                "d0",
-                "z0",
-                "phi",
-                "theta",
-                "qop",
-                "hit_ids",
-            )
-        ).alias("t"),
+        F.posexplode("majority_particle_id").alias("_tpos", "majority_particle_id"),
+        F.col("d0").alias("_d0"),
+        F.col("z0").alias("_z0"),
+        F.col("phi").alias("_phi"),
+        F.col("theta").alias("_theta"),
+        F.col("qop").alias("_qop"),
+        F.col("hit_ids").alias("_hit_ids"),
     ).select(
         F.col(EVENT_COL),
-        F.col("t.majority_particle_id").alias("majority_particle_id"),
-        F.col("t.d0").alias("d0"),
-        F.col("t.z0").alias("z0"),
-        F.col("t.phi").alias("phi"),
-        F.col("t.theta").alias("theta"),
-        F.col("t.qop").alias("qop"),
-        F.size(F.col("t.hit_ids")).cast("float").alias("n_hits"),
+        F.col("majority_particle_id"),
+        F.try_element_at(F.col("_d0"), t_idx).alias("d0"),
+        F.try_element_at(F.col("_z0"), t_idx).alias("z0"),
+        F.try_element_at(F.col("_phi"), t_idx).alias("phi"),
+        F.try_element_at(F.col("_theta"), t_idx).alias("theta"),
+        F.try_element_at(F.col("_qop"), t_idx).alias("qop"),
+        F.size(F.try_element_at(F.col("_hit_ids"), t_idx)).cast("float").alias("n_hits"),
     )
 
-    particles_exp = particles_df.select(
-        F.col(EVENT_COL).alias("p_event_id"),
-        F.explode(F.arrays_zip("particle_id", "pdg_id")).alias("p"),
-    ).select(
-        F.col("p_event_id"),
-        F.col("p.particle_id").alias("particle_id"),
-        F.col("p.pdg_id").alias("pdg_id"),
+    # Stream-explode particles on primitive pdg_id and filter to target species
+    # before indexing DecimalType(20,0) particle_id, avoiding 180k-element arrays_zip
+    # allocations per PU200 event.
+    p_idx = F.col("_ppos") + F.lit(1)
+    particles_exp = (
+        particles_df.select(
+            F.col(EVENT_COL).alias("p_event_id"),
+            F.col("particle_id").alias("_pids"),
+            F.posexplode("pdg_id").alias("_ppos", "pdg_id"),
+        )
+        .filter(F.col("pdg_id").isin(pdg_keys))
+        .select(
+            F.col("p_event_id"),
+            F.try_element_at(F.col("_pids"), p_idx).alias("particle_id"),
+            F.col("pdg_id"),
+        )
     )
 
     # Join on native types (uint64 -> DecimalType(20,0)) without casting to signed long.

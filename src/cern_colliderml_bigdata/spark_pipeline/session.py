@@ -126,11 +126,14 @@ def build_session(
         )
         Path(cfg.spark.event_log_dir).mkdir(parents=True, exist_ok=True)
         if kind == "etl":
+            # Each PU200 Parquet shard stores 100 events in a single row group
+            # (~17.7M nested particles/shard), so default/512 vectorized batches
+            # load an entire shard (~1.5 GiB of OnHeapColumnVector) per task.
+            # A small batch size bounds per-task vectorized reader memory by ~20x.
             builder = (
                 builder.config("spark.task.cpus", "1")
                 .config("spark.executor.memory", cfg.spark.etl_executor_memory)
-                .config("spark.sql.files.maxPartitionBytes", "64m")
-                .config("spark.sql.parquet.columnarReaderBatchSize", "512")
+                .config("spark.sql.parquet.columnarReaderBatchSize", "8")
             )
         else:
             cores_max = int(cfg.xgb.num_workers) * int(cfg.spark.executor_cores)
