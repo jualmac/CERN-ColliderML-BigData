@@ -1,0 +1,97 @@
+Operator 0 ReadFiles: 
+
+Operator 1 ListFiles: 1 tasks executed, 12 blocks produced in 3.01s
+* Remote wall time: 361.48us min, 2.97s max, 248.61ms mean, 2.98s total
+* Remote cpu time: 361.59us min, 390.32ms max, 33.52ms mean, 402.28ms total
+* Block transform time: 313.76us min, 2.97s max, 248.47ms mean, 2.98s total
+* Output num rows per block: 1 min, 9 max, 8 mean, 100 total
+* Output size bytes per block: 170 min, 1523 max, 1410 mean, 16923 total
+* Output rows per task: 100 min, 100 max, 100 mean, 1 tasks used
+* Tasks per node: 1 min, 1 max, 1 mean; 1 nodes used
+* Operator throughput:
+	* Total input num rows: 0 rows
+	* Total output num rows: 100 rows
+	* Ray Data throughput: 33.26446890938321 rows/s
+	* Estimated single task throughput: 33.51956716167232 rows/s
+
+Operator 2 ReadFilesParquetV2->MapBatches(explode_tracks_batch): 12 tasks executed, 12 blocks produced in 2346708.75s
+* Remote wall time: 99.56ms min, 152.68s max, 72.14s mean, 865.74s total
+* Remote cpu time: 65.11ms min, 1.15s max, 724.97ms mean, 8.7s total
+* Block transform time: 98.62ms min, 152.68s max, 72.14s mean, 865.72s total
+* Output num rows per block: 174815 min, 1606233 max, 1479255 mean, 17751061 total
+* Output size bytes per block: 6424452 min, 59029088 max, 54362646 mean, 652351754 total
+* Output rows per task: 174815 min, 1606233 max, 1479255 mean, 12 tasks used
+* Tasks per node: 3 min, 3 max, 3 mean; 4 nodes used
+* Operator throughput:
+	* Total input num rows: 100 rows
+	* Total output num rows: 17751061 rows
+	* Ray Data throughput: 7.564236927962415 rows/s
+	* Estimated single task throughput: 20503.957088988704 rows/s
+
+Operator 3 JoinShuffleMapLeft(keys=('event_id', 'majority_particle_id'), parts=153): 1 tasks executed, 4 blocks produced in 2346568.3s
+* Remote wall time: 441.58ms min, 472.85ms max, 458.4ms mean, 1.83s total
+* Remote cpu time: 498.84ms min, 531.96ms max, 522.84ms mean, 2.09s total
+* Block transform time: 0us min, 0us max, 0.0us mean, 0us total
+* Output num rows per block: 3376511 min, 4811428 max, 4437765 mean, 17751061 total
+* Output size bytes per block: 121554396 min, 173211408 max, 159759549 mean, 639038196 total
+* Output rows per task: 17751061 min, 17751061 max, 17751061 mean, 1 tasks used
+* Tasks per node: 1 min, 1 max, 1 mean; 4 nodes used
+* Operator throughput:
+	* Total input num rows: 17751061 rows
+	* Total output num rows: 17751061 rows
+	* Ray Data throughput: 7.564689677378401 rows/s
+	* Estimated single task throughput: 9681011.73397504 rows/s
+
+Operator 4 ListFiles: [execution cached]
+
+Operator 5 ReadFilesParquetV2->MapBatches(explode_and_filter_particles_batch): 100 tasks executed, 100 blocks produced in 2346740.43s
+* Remote wall time: 572.03ms min, 184.78s max, 41.0s mean, 4100.16s total
+* Remote cpu time: 661.7ms min, 2.06s max, 1.12s mean, 111.72s total
+* Block transform time: 571.46ms min, 184.78s max, 41.0s mean, 4099.94s total
+* Output num rows per block: 12346656 min, 13056242 max, 12695178 mean, 1269517868 total
+* Output size bytes per block: 174396516 min, 184419419 max, 179319399 mean, 17931939976 total
+* Output rows per task: 12346656 min, 13056242 max, 12695178 mean, 100 tasks used
+* Tasks per node: 16 min, 48 max, 25 mean; 4 nodes used
+* Operator throughput:
+	* Total input num rows: 100 rows
+	* Total output num rows: 1269517868 rows
+	* Ray Data throughput: 540.9707242238402 rows/s
+	* Estimated single task throughput: 309626.2910359777 rows/s
+
+Operator 6 JoinShuffleMapRight(keys=('event_id', 'particle_id'), parts=153): 1 tasks executed, 18 blocks produced in 2346748.92s
+* Remote wall time: 990.39ms min, 12.46s max, 6.04s mean, 108.72s total
+* Remote cpu time: 1.1s min, 10.22s max, 6.06s mean, 109.12s total
+* Block transform time: 0us min, 0us max, 0.0us mean, 0us total
+* Output num rows per block: 12725381 min, 88826016 max, 70528770 mean, 1269517868 total
+* Output size bytes per block: 178155334 min, 1243564224 max, 987402786 mean, 17773250152 total
+* Output rows per task: 1269517868 min, 1269517868 max, 1269517868 mean, 1 tasks used
+* Tasks per node: 1 min, 1 max, 1 mean; 4 nodes used
+* Operator throughput:
+	* Total input num rows: 1269517868 rows
+	* Total output num rows: 1269517868 rows
+	* Ray Data throughput: 540.9687659543932 rows/s
+	* Estimated single task throughput: 11677238.56484101 rows/s
+
+Operator 7 JoinShuffleReduce(num_partitions=153)->MapBatches(drop_columns)->MapBatches(engineer_features_batch)->Write: 1 tasks executed, 153 blocks produced in 2346655.41s
+* Remote wall time: 8.39us min, 92.64us max, 12.29us mean, 1.88ms total
+* Remote cpu time: 7.09us min, 123.2us max, 10.97us mean, 1.68ms total
+* Block transform time: 0us min, 0us max, 0.0us mean, 0us total
+* Output num rows per block: 1 min, 1 max, 1 mean, 153 total
+* Output size bytes per block: 172 min, 172 max, 172 mean, 26316 total
+* Output rows per task: 153 min, 153 max, 153 mean, 1 tasks used
+* Tasks per node: 1 min, 1 max, 1 mean; 4 nodes used
+* Operator throughput:
+	* Total input num rows: 1269517868 rows
+	* Total output num rows: 153 rows
+	* Ray Data throughput: 6.519917649499314e-05 rows/s
+	* Estimated single task throughput: 81379.30873747182 rows/s
+
+Dataset throughput:
+	* Ray Data throughput: 6.519378405208562e-05 rows/s
+
+=== stats (train) ===
+
+=== stats (val) ===
+
+=== stats (test) ===
+

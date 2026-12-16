@@ -1,0 +1,12 @@
+{
+  "run_id": "spark-ttbar_pu200-cpu-r2-20261215T160148",
+  "framework": "spark",
+  "variant": "cpu",
+  "repetition": 2,
+  "head": "thor-02",
+  "cache_dropped": false,
+  "idle_start_ts": 1797350511.8994422,
+  "idle_end_ts": 1797350571.8995845,
+  "run_start_ts": 1797350571.8995872,
+  "run_end_ts": 1797353055.6336985
+}

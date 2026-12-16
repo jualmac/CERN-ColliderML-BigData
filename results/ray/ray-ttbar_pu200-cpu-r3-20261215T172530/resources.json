@@ -1,0 +1,561 @@
+{
+  "run_id": "ray-ttbar_pu200-cpu-r3-20261215T172530",
+  "framework": "ray",
+  "telemetry_available": true,
+  "warnings": [],
+  "idle_baseline": {
+    "per_node": {
+      "thor-02": {
+        "samples": 60,
+        "cpu_core_seconds": 5.111987,
+        "cpu_pct_avg": 4.343333333333333,
+        "cpu_pct_peak": 23.5,
+        "mem_avg_bytes": 13185955157.333334,
+        "mem_peak_bytes": 30920065024,
+        "gpu_util_avg": 0.0,
+        "gpu_util_peak": 0.0,
+        "gpu_mem_peak_bytes": 307429376,
+        "net_rx_bytes": 1713344,
+        "net_tx_bytes": 507940,
+        "disk_read_bytes": 0,
+        "disk_write_bytes": 22843392
+      },
+      "zagreus-03": {
+        "samples": 60,
+        "cpu_core_seconds": 2.70629,
+        "cpu_pct_avg": 0.48833333333333356,
+        "cpu_pct_peak": 6.6,
+        "mem_avg_bytes": 6669503214.933333,
+        "mem_peak_bytes": 27536052224,
+        "gpu_util_avg": null,
+        "gpu_util_peak": null,
+        "gpu_mem_peak_bytes": null,
+        "net_rx_bytes": 165700,
+        "net_tx_bytes": 413329,
+        "disk_read_bytes": 2813952,
+        "disk_write_bytes": 21557248
+      },
+      "zagreus-01": {
+        "samples": 60,
+        "cpu_core_seconds": 2.476695,
+        "cpu_pct_avg": 0.4300000000000003,
+        "cpu_pct_peak": 7.4,
+        "mem_avg_bytes": 5744912930.133333,
+        "mem_peak_bytes": 27894587392,
+        "gpu_util_avg": null,
+        "gpu_util_peak": null,
+        "gpu_mem_peak_bytes": null,
+        "net_rx_bytes": 176113,
+        "net_tx_bytes": 544423,
+        "disk_read_bytes": 1122304,
+        "disk_write_bytes": 21872640
+      },
+      "zagreus-02": {
+        "samples": 60,
+        "cpu_core_seconds": 2.249516,
+        "cpu_pct_avg": 0.4166666666666669,
+        "cpu_pct_peak": 4.7,
+        "mem_avg_bytes": 5511459976.533334,
+        "mem_peak_bytes": 25860014080,
+        "gpu_util_avg": null,
+        "gpu_util_peak": null,
+        "gpu_mem_peak_bytes": null,
+        "net_rx_bytes": 174464,
+        "net_tx_bytes": 737120,
+        "disk_read_bytes": 237568,
+        "disk_write_bytes": 21815296
+      }
+    },
+    "cluster_totals": {
+      "cpu_core_seconds": 12.544488,
+      "mem_peak_bytes_sum": 112210718720,
+      "net_rx_bytes": 2229621,
+      "net_tx_bytes": 2202812,
+      "disk_read_bytes": 4173824,
+      "disk_write_bytes": 88088576
+    }
+  },
+  "stages": {
+    "startup": {
+      "wall_sec": 0.5411002100008773,
+      "per_node": {
+        "zagreus-03": {
+          "samples": 1,
+          "cpu_core_seconds": 0.016233006300026318,
+          "cpu_pct_avg": 0.2,
+          "cpu_pct_peak": 0.2,
+          "mem_avg_bytes": 6716604416.0,
+          "mem_peak_bytes": 27536052224,
+          "gpu_util_avg": null,
+          "gpu_util_peak": null,
+          "gpu_mem_peak_bytes": null,
+          "net_rx_bytes": null,
+          "net_tx_bytes": null,
+          "disk_read_bytes": null,
+          "disk_write_bytes": null
+        },
+        "zagreus-01": {
+          "samples": 1,
+          "cpu_core_seconds": 0.016233006300026318,
+          "cpu_pct_avg": 0.2,
+          "cpu_pct_peak": 0.2,
+          "mem_avg_bytes": 5798076416.0,
+          "mem_peak_bytes": 27894587392,
+          "gpu_util_avg": null,
+          "gpu_util_peak": null,
+          "gpu_mem_peak_bytes": null,
+          "net_rx_bytes": null,
+          "net_tx_bytes": null,
+          "disk_read_bytes": null,
+          "disk_write_bytes": null
+        }
+      },
+      "cluster_totals": {
+        "cpu_core_seconds": 0.032466012600052635,
+        "mem_peak_bytes_sum": 55430639616,
+        "net_rx_bytes": null,
+        "net_tx_bytes": null,
+        "disk_read_bytes": null,
+        "disk_write_bytes": null
+      }
+    },
+    "etl": {
+      "wall_sec": 789.5684612740006,
+      "per_node": {
+        "zagreus-02": {
+          "samples": 790,
+          "cpu_core_seconds": 179.597783,
+          "cpu_pct_avg": 3.2408860759493674,
+          "cpu_pct_peak": 96.9,
+          "mem_avg_bytes": 19820641324.070885,
+          "mem_peak_bytes": 25860014080,
+          "gpu_util_avg": null,
+          "gpu_util_peak": null,
+          "gpu_mem_peak_bytes": null,
+          "net_rx_bytes": 3249022150,
+          "net_tx_bytes": 4851001369,
+          "disk_read_bytes": 161230848,
+          "disk_write_bytes": 1434288128
+        },
+        "thor-02": {
+          "samples": 788,
+          "cpu_core_seconds": 476.803705,
+          "cpu_pct_avg": 27.84543147208122,
+          "cpu_pct_peak": 99.8,
+          "mem_avg_bytes": 28122743007.51269,
+          "mem_peak_bytes": 30920065024,
+          "gpu_util_avg": 0.0,
+          "gpu_util_peak": 0.0,
+          "gpu_mem_peak_bytes": 307429376,
+          "net_rx_bytes": 428123272,
+          "net_tx_bytes": 6411090409,
+          "disk_read_bytes": 0,
+          "disk_write_bytes": 201396224
+        },
+        "zagreus-03": {
+          "samples": 788,
+          "cpu_core_seconds": 197.012605,
+          "cpu_pct_avg": 3.531852791878173,
+          "cpu_pct_peak": 94.5,
+          "mem_avg_bytes": 20922703321.01523,
+          "mem_peak_bytes": 27536052224,
+          "gpu_util_avg": null,
+          "gpu_util_peak": null,
+          "gpu_mem_peak_bytes": null,
+          "net_rx_bytes": 3092865699,
+          "net_tx_bytes": 4028348929,
+          "disk_read_bytes": 37736448,
+          "disk_write_bytes": 1490853888
+        },
+        "zagreus-01": {
+          "samples": 780,
+          "cpu_core_seconds": 166.838967,
+          "cpu_pct_avg": 8.165256410256411,
+          "cpu_pct_peak": 95.1,
+          "mem_avg_bytes": 9817471495.876923,
+          "mem_peak_bytes": 27894587392,
+          "gpu_util_avg": null,
+          "gpu_util_peak": null,
+          "gpu_mem_peak_bytes": null,
+          "net_rx_bytes": 8889145038,
+          "net_tx_bytes": 1840789970,
+          "disk_read_bytes": 6180864,
+          "disk_write_bytes": 1690091520
+        }
+      },
+      "cluster_totals": {
+        "cpu_core_seconds": 1020.25306,
+        "mem_peak_bytes_sum": 112210718720,
+        "net_rx_bytes": 15659156159,
+        "net_tx_bytes": 17131230677,
+        "disk_read_bytes": 205148160,
+        "disk_write_bytes": 4816629760
+      }
+    },
+    "stats": {
+      "wall_sec": 48.73256800299714,
+      "per_node": {
+        "zagreus-03": {
+          "samples": 49,
+          "cpu_core_seconds": 24.113141,
+          "cpu_pct_avg": 6.334693877551019,
+          "cpu_pct_peak": 29.3,
+          "mem_avg_bytes": 14573440606.040817,
+          "mem_peak_bytes": 27536052224,
+          "gpu_util_avg": null,
+          "gpu_util_peak": null,
+          "gpu_mem_peak_bytes": null,
+          "net_rx_bytes": 715460285,
+          "net_tx_bytes": 203726358,
+          "disk_read_bytes": 12288,
+          "disk_write_bytes": 1495801856
+        },
+        "thor-02": {
+          "samples": 49,
+          "cpu_core_seconds": 37.012666,
+          "cpu_pct_avg": 23.379591836734697,
+          "cpu_pct_peak": 84.7,
+          "mem_avg_bytes": 23777971638.857143,
+          "mem_peak_bytes": 30920065024,
+          "gpu_util_avg": 0.0,
+          "gpu_util_peak": 0.0,
+          "gpu_mem_peak_bytes": 307429376,
+          "net_rx_bytes": 138320072,
+          "net_tx_bytes": 294915825,
+          "disk_read_bytes": 0,
+          "disk_write_bytes": 210374656
+        },
+        "zagreus-02": {
+          "samples": 49,
+          "cpu_core_seconds": 29.636437,
+          "cpu_pct_avg": 4.665306122448979,
+          "cpu_pct_peak": 53.4,
+          "mem_avg_bytes": 14060357339.428572,
+          "mem_peak_bytes": 25860014080,
+          "gpu_util_avg": null,
+          "gpu_util_peak": null,
+          "gpu_mem_peak_bytes": null,
+          "net_rx_bytes": 105111490,
+          "net_tx_bytes": 298631294,
+          "disk_read_bytes": 0,
+          "disk_write_bytes": 212561920
+        },
+        "zagreus-01": {
+          "samples": 49,
+          "cpu_core_seconds": 29.48214,
+          "cpu_pct_avg": 8.1734693877551,
+          "cpu_pct_peak": 54.3,
+          "mem_avg_bytes": 11187793167.67347,
+          "mem_peak_bytes": 27894587392,
+          "gpu_util_avg": null,
+          "gpu_util_peak": null,
+          "gpu_mem_peak_bytes": null,
+          "net_rx_bytes": 164700486,
+          "net_tx_bytes": 380837469,
+          "disk_read_bytes": 4096,
+          "disk_write_bytes": 295428096
+        }
+      },
+      "cluster_totals": {
+        "cpu_core_seconds": 120.24438400000001,
+        "mem_peak_bytes_sum": 112210718720,
+        "net_rx_bytes": 1123592333,
+        "net_tx_bytes": 1178110946,
+        "disk_read_bytes": 16384,
+        "disk_write_bytes": 2214166528
+      }
+    },
+    "train_baseline": {
+      "wall_sec": 385.04340179599967,
+      "per_node": {
+        "zagreus-03": {
+          "samples": 385,
+          "cpu_core_seconds": 779.046709,
+          "cpu_pct_avg": 13.809090909090909,
+          "cpu_pct_peak": 36.4,
+          "mem_avg_bytes": 13901799562.306494,
+          "mem_peak_bytes": 27536052224,
+          "gpu_util_avg": null,
+          "gpu_util_peak": null,
+          "gpu_mem_peak_bytes": null,
+          "net_rx_bytes": 2809299243,
+          "net_tx_bytes": 2611136406,
+          "disk_read_bytes": 40960,
+          "disk_write_bytes": 1510686720
+        },
+        "thor-02": {
+          "samples": 385,
+          "cpu_core_seconds": 1270.0163,
+          "cpu_pct_avg": 62.665454545454544,
+          "cpu_pct_peak": 98.7,
+          "mem_avg_bytes": 23447264694.857143,
+          "mem_peak_bytes": 30920065024,
+          "gpu_util_avg": 0.0,
+          "gpu_util_peak": 0.0,
+          "gpu_mem_peak_bytes": 307429376,
+          "net_rx_bytes": 2522578926,
+          "net_tx_bytes": 2527040556,
+          "disk_read_bytes": 0,
+          "disk_write_bytes": 380071936
+        },
+        "zagreus-02": {
+          "samples": 385,
+          "cpu_core_seconds": 789.283759,
+          "cpu_pct_avg": 13.994545454545454,
+          "cpu_pct_peak": 28.2,
+          "mem_avg_bytes": 12842228345.018183,
+          "mem_peak_bytes": 25860014080,
+          "gpu_util_avg": null,
+          "gpu_util_peak": null,
+          "gpu_mem_peak_bytes": null,
+          "net_rx_bytes": 2405087219,
+          "net_tx_bytes": 2459631387,
+          "disk_read_bytes": 0,
+          "disk_write_bytes": 261025792
+        },
+        "zagreus-01": {
+          "samples": 385,
+          "cpu_core_seconds": 805.274647,
+          "cpu_pct_avg": 17.11558441558442,
+          "cpu_pct_peak": 38.8,
+          "mem_avg_bytes": 10523227973.818182,
+          "mem_peak_bytes": 27894587392,
+          "gpu_util_avg": null,
+          "gpu_util_peak": null,
+          "gpu_mem_peak_bytes": null,
+          "net_rx_bytes": 2477258671,
+          "net_tx_bytes": 2477260796,
+          "disk_read_bytes": 360448,
+          "disk_write_bytes": 177790976
+        }
+      },
+      "cluster_totals": {
+        "cpu_core_seconds": 3643.6214149999996,
+        "mem_peak_bytes_sum": 112210718720,
+        "net_rx_bytes": 10214224059,
+        "net_tx_bytes": 10075069145,
+        "disk_read_bytes": 401408,
+        "disk_write_bytes": 2329575424
+      }
+    },
+    "tune": {
+      "wall_sec": 1614.6004209359962,
+      "per_node": {
+        "zagreus-03": {
+          "samples": 1615,
+          "cpu_core_seconds": 3136.604537,
+          "cpu_pct_avg": 13.603715170278639,
+          "cpu_pct_peak": 56.8,
+          "mem_avg_bytes": 14174141211.105883,
+          "mem_peak_bytes": 27536052224,
+          "gpu_util_avg": null,
+          "gpu_util_peak": null,
+          "gpu_mem_peak_bytes": null,
+          "net_rx_bytes": 9219213506,
+          "net_tx_bytes": 9831246040,
+          "disk_read_bytes": 417792,
+          "disk_write_bytes": 546054144
+        },
+        "thor-02": {
+          "samples": 1614,
+          "cpu_core_seconds": 5909.234811,
+          "cpu_pct_avg": 67.7870508054523,
+          "cpu_pct_peak": 99.3,
+          "mem_avg_bytes": 24422680647.05824,
+          "mem_peak_bytes": 30920065024,
+          "gpu_util_avg": 0.045229244114002476,
+          "gpu_util_peak": 10.0,
+          "gpu_mem_peak_bytes": 307429376,
+          "net_rx_bytes": 9448528255,
+          "net_tx_bytes": 9153029980,
+          "disk_read_bytes": 0,
+          "disk_write_bytes": 665374720
+        },
+        "zagreus-02": {
+          "samples": 1614,
+          "cpu_core_seconds": 3169.039879,
+          "cpu_pct_avg": 13.394919454770754,
+          "cpu_pct_peak": 55.4,
+          "mem_avg_bytes": 12785462887.415117,
+          "mem_peak_bytes": 25860014080,
+          "gpu_util_avg": null,
+          "gpu_util_peak": null,
+          "gpu_mem_peak_bytes": null,
+          "net_rx_bytes": 9191090660,
+          "net_tx_bytes": 9256913550,
+          "disk_read_bytes": 4096,
+          "disk_write_bytes": 472895488
+        },
+        "zagreus-01": {
+          "samples": 1614,
+          "cpu_core_seconds": 3235.042156,
+          "cpu_pct_avg": 16.318463444857496,
+          "cpu_pct_peak": 51.5,
+          "mem_avg_bytes": 11423518202.289963,
+          "mem_peak_bytes": 27894587392,
+          "gpu_util_avg": null,
+          "gpu_util_peak": null,
+          "gpu_mem_peak_bytes": null,
+          "net_rx_bytes": 10304584464,
+          "net_tx_bytes": 9296233198,
+          "disk_read_bytes": 57344,
+          "disk_write_bytes": 1329352704
+        }
+      },
+      "cluster_totals": {
+        "cpu_core_seconds": 15449.921383,
+        "mem_peak_bytes_sum": 112210718720,
+        "net_rx_bytes": 38163416885,
+        "net_tx_bytes": 37537422768,
+        "disk_read_bytes": 479232,
+        "disk_write_bytes": 3013677056
+      }
+    },
+    "evaluate": {
+      "wall_sec": 56.944649679004215,
+      "per_node": {
+        "zagreus-02": {
+          "samples": 57,
+          "cpu_core_seconds": 73.586424,
+          "cpu_pct_avg": 8.757894736842106,
+          "cpu_pct_peak": 38.9,
+          "mem_avg_bytes": 12283391712.561403,
+          "mem_peak_bytes": 25860014080,
+          "gpu_util_avg": null,
+          "gpu_util_peak": null,
+          "gpu_mem_peak_bytes": null,
+          "net_rx_bytes": 104939208,
+          "net_tx_bytes": 147468025,
+          "disk_read_bytes": 0,
+          "disk_write_bytes": 139739136
+        },
+        "thor-02": {
+          "samples": 57,
+          "cpu_core_seconds": 101.384915,
+          "cpu_pct_avg": 35.98947368421054,
+          "cpu_pct_peak": 100.0,
+          "mem_avg_bytes": 22712492463.157894,
+          "mem_peak_bytes": 30920065024,
+          "gpu_util_avg": 0.0,
+          "gpu_util_peak": 0.0,
+          "gpu_mem_peak_bytes": 307429376,
+          "net_rx_bytes": 216413916,
+          "net_tx_bytes": 163314995,
+          "disk_read_bytes": 0,
+          "disk_write_bytes": 139603968
+        },
+        "zagreus-01": {
+          "samples": 57,
+          "cpu_core_seconds": 46.140262,
+          "cpu_pct_avg": 6.592982456140352,
+          "cpu_pct_peak": 38.3,
+          "mem_avg_bytes": 10682134168.701754,
+          "mem_peak_bytes": 27894587392,
+          "gpu_util_avg": null,
+          "gpu_util_peak": null,
+          "gpu_mem_peak_bytes": null,
+          "net_rx_bytes": 40505903,
+          "net_tx_bytes": 151042459,
+          "disk_read_bytes": 4096,
+          "disk_write_bytes": 49221632
+        },
+        "zagreus-03": {
+          "samples": 57,
+          "cpu_core_seconds": 98.715166,
+          "cpu_pct_avg": 11.889473684210527,
+          "cpu_pct_peak": 57.7,
+          "mem_avg_bytes": 13133456509.754387,
+          "mem_peak_bytes": 27536052224,
+          "gpu_util_avg": null,
+          "gpu_util_peak": null,
+          "gpu_mem_peak_bytes": null,
+          "net_rx_bytes": 217869350,
+          "net_tx_bytes": 120448704,
+          "disk_read_bytes": 0,
+          "disk_write_bytes": 18071552
+        }
+      },
+      "cluster_totals": {
+        "cpu_core_seconds": 319.826767,
+        "mem_peak_bytes_sum": 112210718720,
+        "net_rx_bytes": 579728377,
+        "net_tx_bytes": 582274183,
+        "disk_read_bytes": 4096,
+        "disk_write_bytes": 346636288
+      }
+    },
+    "total": {
+      "wall_sec": 2895.510098697996,
+      "per_node": {
+        "zagreus-03": {
+          "samples": 2895,
+          "cpu_core_seconds": 4242.811042,
+          "cpu_pct_avg": 10.72811744386874,
+          "cpu_pct_peak": 94.5,
+          "mem_avg_bytes": 15958529644.059412,
+          "mem_peak_bytes": 27536052224,
+          "gpu_util_avg": null,
+          "gpu_util_peak": null,
+          "gpu_mem_peak_bytes": null,
+          "net_rx_bytes": 16074313036,
+          "net_tx_bytes": 16801249913,
+          "disk_read_bytes": 38281216,
+          "disk_write_bytes": 5100236800
+        },
+        "zagreus-01": {
+          "samples": 2886,
+          "cpu_core_seconds": 4292.484486,
+          "cpu_pct_avg": 13.885273735273735,
+          "cpu_pct_peak": 95.1,
+          "mem_avg_bytes": 10848756238.54747,
+          "mem_peak_bytes": 27894587392,
+          "gpu_util_avg": null,
+          "gpu_util_peak": null,
+          "gpu_mem_peak_bytes": null,
+          "net_rx_bytes": 21876713475,
+          "net_tx_bytes": 14155812910,
+          "disk_read_bytes": 6606848,
+          "disk_write_bytes": 3541913600
+        },
+        "zagreus-02": {
+          "samples": 2895,
+          "cpu_core_seconds": 4247.278019,
+          "cpu_pct_avg": 10.464732297063904,
+          "cpu_pct_peak": 96.9,
+          "mem_avg_bytes": 14724494817.4038,
+          "mem_peak_bytes": 25860014080,
+          "gpu_util_avg": null,
+          "gpu_util_peak": null,
+          "gpu_mem_peak_bytes": null,
+          "net_rx_bytes": 15055534019,
+          "net_tx_bytes": 17019487118,
+          "disk_read_bytes": 161234944,
+          "disk_write_bytes": 2528968704
+        },
+        "thor-02": {
+          "samples": 2893,
+          "cpu_core_seconds": 7800.320141,
+          "cpu_pct_avg": 54.847459384721745,
+          "cpu_pct_peak": 100.0,
+          "mem_avg_bytes": 25256086291.91013,
+          "mem_peak_bytes": 30920065024,
+          "gpu_util_avg": 0.02523332181126858,
+          "gpu_util_peak": 10.0,
+          "gpu_mem_peak_bytes": 307429376,
+          "net_rx_bytes": 12775308720,
+          "net_tx_bytes": 18553595812,
+          "disk_read_bytes": 0,
+          "disk_write_bytes": 1597755392
+        }
+      },
+      "cluster_totals": {
+        "cpu_core_seconds": 20582.893688,
+        "mem_peak_bytes_sum": 112210718720,
+        "net_rx_bytes": 65781869250,
+        "net_tx_bytes": 66530145753,
+        "disk_read_bytes": 206123008,
+        "disk_write_bytes": 12768874496
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "run_id": "ray-ttbar_pu0-cpu-r1-20261215T141828",
+  "framework": "ray",
+  "variant": "cpu",
+  "repetition": 1,
+  "head": "thor-02",
+  "cache_dropped": false,
+  "idle_start_ts": 1797344311.926532,
+  "idle_end_ts": 1797344371.9266868,
+  "run_start_ts": 1797344371.9266882,
+  "run_end_ts": 1797344614.151759
+}
