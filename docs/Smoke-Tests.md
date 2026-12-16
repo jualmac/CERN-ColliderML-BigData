@@ -31,7 +31,7 @@ Both baseline and tuned models stopped at `best_iteration = 19` (the 20-round ca
 | Framework | Warning | Status | Note |
 |---|---|---|---|
 | Ray | Deprecated `concurrency` argument in `map_batches` | Fixed | Replaced with `compute=ray.data.ActorPoolStrategy(...)` in `ray_pipeline/evaluate.py` |
-| Ray | Local mode auto-bound to LAN IP (`143.54.51.76`) | Fixed | `_init_ray` in `ray_pipeline/main.py` pins `_node_ip_address="127.0.0.1"` when `cfg.local` is `True` |
+| Ray | Local mode auto-bound to LAN IP (`<LAN_IP>`) | Fixed | `_init_ray` in `ray_pipeline/main.py` pins `_node_ip_address="127.0.0.1"` when `cfg.local` is `True` |
 | Ray | Brief CPU saturation during local `evaluate` | Fixed | `configs/local_smoke.yaml` sets `ray.inference_actors: 1` (does not occur on the 63-CPU cluster) |
 | Ray | `worker_pool.cc`: 8 Python workers vs 2 CPUs | Expected / harmless | Ray Train V2 and Tune spawn `0`-CPU helper actors alongside the 2 training workers |
 | Ray | Upstream Ray 2.60.1 log noise (`exclude_resources`, name truncation, missing `prometheus_client`, actor `SIGTERM`) | Expected / harmless | Internal Ray Train/Data/teardown messages; telemetry is collected by `monitor/agent.py` |

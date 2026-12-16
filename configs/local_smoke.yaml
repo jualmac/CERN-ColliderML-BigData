@@ -2,7 +2,7 @@ dataset:
   name: ttbar_pu0
   channel: ttbar
   pileup: pu0
-  input_dir: /home/jualmac/.cache/colliderml/CERN__ColliderML-Release-1
+  input_dir: ~/.cache/colliderml/CERN__ColliderML-Release-1
 
 paths:
   processed_root: .bench/processed

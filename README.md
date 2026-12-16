@@ -129,7 +129,7 @@ For the underlying rules, per-node caps, and metric definitions, see [`docs/Benc
 
 2. **Run a local end-to-end smoke test** against a local `ttbar_pu0` sample using [`configs/local_smoke.yaml`](configs/local_smoke.yaml):
    ```bash
-   export COLLIDERML_INPUT_DIR=/home/jualmac/.cache/colliderml/CERN__ColliderML-Release-1
+   export COLLIDERML_INPUT_DIR=$HOME/.cache/colliderml/CERN__ColliderML-Release-1
 
    uv run python -m cern_colliderml_bigdata.ray_pipeline.main \
      --config configs/local_smoke.yaml --run-id local-ray
@@ -241,13 +241,6 @@ uv run python scripts/cluster.py down monitor
 - [x] Full `ttbar_pu200` dataset ingestion into `/mnt/shared` and live 4-node cluster migration (`thor-02` + `zagreus-01..03`)
 - [x] Final benchmarking with the `ttbar_pu200` dataset;
 - [x] Wiki-style documentation;
-
-## Research & Documentation
-
-The `docs/` directory contains the academic manuscript drafts of the article that this project will become. This
-includes earlier versions with different objectives.
-
----
 
 ## AI Disclosure
 

@@ -156,6 +156,7 @@ def load_config(
     env_input = os.environ.get("COLLIDERML_INPUT_DIR", "").strip()
     if env_input:
         ds_raw["input_dir"] = env_input
+    ds_raw["input_dir"] = os.path.expanduser(str(ds_raw["input_dir"]))
 
     etl_raw = dict(raw.get("etl", {}))
     if collect_stats:
