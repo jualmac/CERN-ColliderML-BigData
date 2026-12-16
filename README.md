@@ -4,6 +4,8 @@ A practical distributed computing project comparing **Ray** and **Apache Spark**
 
 The entire stack runs on a custom-built 4-node bare-metal Linux cluster hosted at **INF/UFRGS**, networked over a private **Tailscale** mesh and backed by **SeaweedFS** distributed storage.
 
+Check the Wiki section for more information!
+
 ---
 
 ## Project Objectives
@@ -237,5 +239,26 @@ uv run python scripts/cluster.py down monitor
 - [x] Docker Compose orchestration (`storage`, `monitor`, `ray`, and `spark` profiles) and cluster runner scripts
 - [x] Ray & Spark Particle Identification (PID) benchmark pipelines, resource telemetry, and unit/integration tests
 - [x] Full `ttbar_pu200` dataset ingestion into `/mnt/shared` and live 4-node cluster migration (`thor-02` + `zagreus-01..03`)
-- [ ] Final benchmarking with the `ttbar_pu200` dataset;
-- [ ] Wiki-style documentation;
+- [x] Final benchmarking with the `ttbar_pu200` dataset;
+- [x] Wiki-style documentation;
+
+## Research & Documentation
+
+The `docs/` directory contains the academic manuscript drafts of the article that this project will become. This
+includes earlier versions with different objectives.
+
+---
+
+## AI Disclosure
+
+Part of this work was carried out with the help of AI Tools. In particular, in debugging code, implementing the
+architecture of new features, documentation, textual review and general cleaning. In all its instances, these tools were
+used as support, not substituting the learning objectives of the course.
+
+**Models used:** Gemini 4 Hydrogen, Neon and Carbon (General Chat and coding) and qwen2.5-coder:7b (Autocomplete);
+
+---
+
+## License
+
+This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
